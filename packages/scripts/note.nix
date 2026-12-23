@@ -97,17 +97,16 @@ pkgs.writeShellScriptBin "note" ''
         in_note=true
         note_content=""
       elif [ -n "$line" ] && [ "$in_note" = true ]; then
-        # Accumulate note content
+        # Accumulate note content safely without interpreting escapes
         if [ -z "$note_content" ]; then
-          note_content="''${WHITE}$line''${NC}"
+          note_content="$line"
         else
-          note_content="$note_content\n''${WHITE}$line''${NC}"
+          note_content="$note_content"$'\n'"$line"
         fi
       elif [ -z "$line" ] && [ "$in_note" = true ]; then
-        # End of current note
+        # End of current paragraph / note separator
         if [ -n "$note_content" ]; then
-          echo -e "$note_content"
-          echo ""
+          printf '%s%s%s\n\n' "''${WHITE}" "$note_content" "''${NC}"
         fi
         in_note=false
         note_content=""
@@ -116,11 +115,10 @@ pkgs.writeShellScriptBin "note" ''
 
     # Print last note if file doesn't end with empty line
     if [ "$in_note" = true ] && [ -n "$note_content" ]; then
-      echo -e "$note_content"
-      echo ""
+      printf '%s%s%s\n\n' "''${WHITE}" "$note_content" "''${NC}"
     fi
 
-    local total_notes=$(grep -c "^#[0-9]" "$NOTES_FILE")
+    local total_notes=$(grep -c "^#[0-9][0-9]* " "$NOTES_FILE" || true)
     echo -e "''${GRAY}$(printf '%.0s─' {1..50})''${NC}"
     echo -e "''${GRAY}Total: ''${BOLD}$total_notes''${NC} ''${GRAY}notes''${NC}"
   }
@@ -139,19 +137,22 @@ pkgs.writeShellScriptBin "note" ''
       return 1
     fi
 
-    # Check if note exists
-    if ! grep -q "^#$note_num " "$NOTES_FILE"; then
+    # Check if note header exists
+    if ! grep -qE "^#$note_num \[?[0-9]{4}-[0-9]{2}-[0-9]{2}" "$NOTES_FILE" && ! grep -q "^#$note_num " "$NOTES_FILE"; then
       echo -e "''${RED}✗''${NC} Note #$note_num not found"
       return 1
     fi
 
-    # Create temporary file without the specified note
-    local temp_file=$(mktemp)
+    # Create temporary file next to NOTES_FILE so mv stays atomic on the same filesystem
+    local temp_file
+    temp_file=$(mktemp "$(dirname "$NOTES_FILE")/.notes.XXXXXX")
+    trap 'rm -f "$temp_file"' RETURN
     local skip_lines=false
 
     while IFS= read -r line; do
-      if echo "$line" | grep -q "^#[0-9][0-9]* "; then
-        local current_num=$(echo "$line" | sed 's/^#\([0-9]*\) .*/\1/')
+      if echo "$line" | grep -qE "^#[0-9]+ "; then
+        local current_num
+        current_num=$(echo "$line" | sed 's/^#\([0-9]*\) .*/\1/')
         if [ "$current_num" = "$note_num" ]; then
           skip_lines=true
           continue
@@ -161,14 +162,12 @@ pkgs.writeShellScriptBin "note" ''
       fi
 
       if [ "$skip_lines" = false ]; then
-        echo "$line" >> "$temp_file"
-      elif [ -z "$line" ]; then
-        # Stop skipping when we hit an empty line (end of note)
-        skip_lines=false
+        printf '%s\n' "$line" >> "$temp_file"
       fi
     done < "$NOTES_FILE"
 
     mv "$temp_file" "$NOTES_FILE"
+    trap - RETURN
     echo -e "''${GREEN}✓''${NC} Note #$note_num deleted"
   }
 

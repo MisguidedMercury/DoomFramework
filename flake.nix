@@ -46,9 +46,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    tapes.url = "github:futurekismo-oss/tapes";
+    tapes = {
+      url = "github:futurekismo-oss/tapes";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     tapes-deck = {
       url = "github:LilaccFlowerr/tapes-deck";
+      inputs.nixpkgs.follows = "nixpkgs";
       inputs.tapes.follows = "tapes";
     };
 
@@ -72,7 +76,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    autofirma-nix.url = "github:nix-community/autofirma-nix";
+    autofirma-nix = {
+      url = "github:nix-community/autofirma-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
 
     colab-mcp = {
       url = "github:googlecolab/colab-mcp";
@@ -119,6 +127,9 @@
       #   system = "aarch64-linux";
       # };
     };
+
+    # Evaluate and build host toplevels as part of `nix flake check`.
+    checks.${system} = lib.mapAttrs (_: cfg: cfg.config.system.build.toplevel) inputs.self.nixosConfigurations;
 
     packages.${system} = {
       doom-install = installer.doomInstall;

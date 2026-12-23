@@ -58,11 +58,18 @@ Singleton {
         updateAll();
     }
 
+    Timer {
+        id: refreshTimer
+        interval: 50
+        repeat: false
+        onTriggered: updateAll()
+    }
+
     Connections {
         target: Hyprland
 
         function onRawEvent(event) {
-            updateAll()
+            refreshTimer.restart()
         }
     }
 
@@ -72,14 +79,19 @@ Singleton {
         stdout: StdioCollector {
             id: clientsCollector
             onStreamFinished: {
-                root.windowList = JSON.parse(clientsCollector.text)
-                let tempWinByAddress = {};
-                for (var i = 0; i < root.windowList.length; ++i) {
-                    var win = root.windowList[i];
-                    tempWinByAddress[win.address] = win;
+                try {
+                    const parsed = JSON.parse(clientsCollector.text || "[]");
+                    root.windowList = parsed;
+                    let tempWinByAddress = {};
+                    for (var i = 0; i < root.windowList.length; ++i) {
+                        var win = root.windowList[i];
+                        tempWinByAddress[win.address] = win;
+                    }
+                    root.windowByAddress = tempWinByAddress;
+                    root.addresses = root.windowList.map(win => win.address);
+                } catch (e) {
+                    console.warn("HyprlandData: failed to parse clients JSON:", e);
                 }
-                root.windowByAddress = tempWinByAddress;
-                root.addresses = root.windowList.map(win => win.address);
             }
         }
     }
@@ -90,7 +102,11 @@ Singleton {
         stdout: StdioCollector {
             id: monitorsCollector
             onStreamFinished: {
-                root.monitors = JSON.parse(monitorsCollector.text);
+                try {
+                    root.monitors = JSON.parse(monitorsCollector.text || "[]");
+                } catch (e) {
+                    console.warn("HyprlandData: failed to parse monitors JSON:", e);
+                }
             }
         }
     }
@@ -101,7 +117,11 @@ Singleton {
         stdout: StdioCollector {
             id: layersCollector
             onStreamFinished: {
-                root.layers = JSON.parse(layersCollector.text);
+                try {
+                    root.layers = JSON.parse(layersCollector.text || "{}");
+                } catch (e) {
+                    console.warn("HyprlandData: failed to parse layers JSON:", e);
+                }
             }
         }
     }
@@ -112,14 +132,18 @@ Singleton {
         stdout: StdioCollector {
             id: workspacesCollector
             onStreamFinished: {
-                root.workspaces = JSON.parse(workspacesCollector.text);
-                let tempWorkspaceById = {};
-                for (var i = 0; i < root.workspaces.length; ++i) {
-                    var ws = root.workspaces[i];
-                    tempWorkspaceById[ws.id] = ws;
+                try {
+                    root.workspaces = JSON.parse(workspacesCollector.text || "[]");
+                    let tempWorkspaceById = {};
+                    for (var i = 0; i < root.workspaces.length; ++i) {
+                        var ws = root.workspaces[i];
+                        tempWorkspaceById[ws.id] = ws;
+                    }
+                    root.workspaceById = tempWorkspaceById;
+                    root.workspaceIds = root.workspaces.map(ws => ws.id);
+                } catch (e) {
+                    console.warn("HyprlandData: failed to parse workspaces JSON:", e);
                 }
-                root.workspaceById = tempWorkspaceById;
-                root.workspaceIds = root.workspaces.map(ws => ws.id);
             }
         }
     }
@@ -130,7 +154,11 @@ Singleton {
         stdout: StdioCollector {
             id: activeWorkspaceCollector
             onStreamFinished: {
-                root.activeWorkspace = JSON.parse(activeWorkspaceCollector.text);
+                try {
+                    root.activeWorkspace = JSON.parse(activeWorkspaceCollector.text || "{}");
+                } catch (e) {
+                    console.warn("HyprlandData: failed to parse activeworkspace JSON:", e);
+                }
             }
         }
     }

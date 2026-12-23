@@ -2,7 +2,6 @@
   config,
   lib,
   inputs,
-  pkgs,
   ...
 }: let
   cfg = config.doom.home.apps.settings.security.sops;
@@ -18,6 +17,11 @@ in {
       default = null;
       description = "Default encrypted SOPS file for user.";
     };
+    keyFile = lib.mkOption {
+      type = lib.types.str;
+      default = "${config.xdg.configHome}/sops/age/keys.txt";
+      description = "Path to the user's age private key file.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -25,7 +29,7 @@ in {
       defaultSopsFile = lib.mkIf (cfg.defaultSopsFile != null) cfg.defaultSopsFile;
 
       age = {
-        keyFile = "/etc/sops/identities.txt";
+        inherit (cfg) keyFile;
         sshKeyPaths = [];
       };
     };

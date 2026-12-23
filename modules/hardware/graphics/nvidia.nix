@@ -51,7 +51,7 @@ in {
 
     hardware.nvidia = {
       modesetting.enable = true;
-      powerManagement.enable = cfg.powerManagement;
+      powerManagement.enable = cfg.powerManagement || cfg.laptop.enable;
       # Turns the NVIDIA chip off while nothing uses it.
       powerManagement.finegrained = cfg.laptop.enable;
       prime = lib.mkIf cfg.laptop.enable {

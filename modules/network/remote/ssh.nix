@@ -68,15 +68,15 @@ in {
         enable = true;
         port = 22;
 
-        authorizedKeys =
-          if cfg.user != null
-          then
-            builtins.filter
-            (key: !lib.strings.hasPrefix "sk-" key)
-            (config.users.users."${cfg.user}".openssh.authorizedKeys.keys or [])
-          else [];
+        authorizedKeys = builtins.filter
+          (key: !lib.strings.hasPrefix "sk-" key)
+          (
+            cfg.rootAuthorizedKeys
+            ++ lib.optionals (cfg.user != null) (config.users.users."${cfg.user}".openssh.authorizedKeys.keys or [])
+          );
 
         # Nix copies this into the Nix store at build time.
+        # For stronger secrecy, provision the initrd key via boot.initrd.secrets instead.
         hostKeys = [
           "/etc/secrets/initrd/ssh_host_ed25519_key"
         ];
@@ -115,10 +115,6 @@ in {
       ignoreIP = [
         "127.0.0.1/8"
         "::1"
-        "10.0.0.0/8"
-        "192.168.0.0/16"
-        "172.16.0.0/12"
-        "100.64.0.0/10"
       ];
     };
   };

@@ -12,10 +12,14 @@
   tailscaleEnabled =
     lib.attrByPath ["doom" "network" "vpn" "tailscale" "enable"] false config;
 
-  mainInterface =
-    if cfg.staticIp.bridge != null
-    then cfg.staticIp.bridge
-    else cfg.staticIp.interface;
+  containerIfaces = [
+    "microvm"
+    "vm-*"
+    "docker0"
+    "br-*"
+    "podman*"
+    "ve-*"
+  ];
 
   publicDns = ["1.1.1.2" "8.8.8.8"];
   tailDns = ["100.100.100.100"];
@@ -142,11 +146,6 @@ in {
         default = null;
       };
 
-      extraBridgeInterfaces = lib.mkOption {
-        type = lib.types.listOf lib.types.str;
-        default = [];
-      };
-
       tapUser = lib.mkOption {
         type = lib.types.str;
         default = "microvm";
@@ -215,14 +214,7 @@ in {
     (lib.mkIf isNM {
       networking.networkmanager = {
         enable = lib.mkDefault true;
-        unmanaged = [
-          "microvm"
-          "vm-*"
-          "docker0"
-          "br-*"
-          "podman*"
-          "ve-*"
-        ];
+        unmanaged = containerIfaces;
       };
       systemd.services.NetworkManager-wait-online.enable = lib.mkDefault cfg.waitOnline;
       systemd.network.enable = lib.mkDefault false;
@@ -246,7 +238,7 @@ in {
       networking = {
         networkmanager.enable = lib.mkDefault false;
         useDHCP = lib.mkDefault false;
-        nat = lib.mkIf (cfg.staticIp.taps != {}) {
+        nat = lib.mkIf (cfg.staticIp.taps != {} && cfg.staticIp.bridge == null) {
           enable = true;
           internalInterfaces = lib.attrNames cfg.staticIp.taps;
           externalInterface = cfg.staticIp.interface;
@@ -259,14 +251,7 @@ in {
         enable = lib.mkDefault cfg.waitOnline;
         anyInterface = lib.mkDefault true;
         timeout = lib.mkDefault 15;
-        ignoredInterfaces = [
-          "microvm"
-          "vm-*"
-          "docker0"
-          "br-*"
-          "podman*"
-          "ve-*"
-        ];
+        ignoredInterfaces = containerIfaces;
       };
 
       systemd.network = {
@@ -311,11 +296,20 @@ in {
 
               networkConfig = lib.mkMerge [
                 {
-                  IPv4Forwarding = "yes";
-                  LinkLocalAddressing = "no";
-                  IPv6AcceptRA = "no";
+                  IPv4Forwarding =
+                    if cfg.forwarding
+                    then "yes"
+                    else "no";
+                  LinkLocalAddressing =
+                    if cfg.ipv6
+                    then "ipv6"
+                    else "no";
+                  IPv6AcceptRA =
+                    if cfg.ipv6 && cfg.staticIp.bridge == null
+                    then "yes"
+                    else "no";
                   DHCP =
-                    if isStatic
+                    if isStatic || cfg.staticIp.bridge != null
                     then "no"
                     else "yes";
                 }
@@ -341,7 +335,21 @@ in {
               matchConfig.Name = cfg.staticIp.bridge;
               address = [(mkCidr cfg.staticIp.address cfg.staticIp.prefixLength)];
               gateway = lib.mkIf (cfg.staticIp.gateway != null) [cfg.staticIp.gateway];
-              networkConfig.IPv4Forwarding = "yes";
+              dns = cfg.staticIp.upstreamNameservers ++ lib.optionals tailscaleEnabled tailDns;
+              networkConfig = {
+                IPv4Forwarding =
+                  if cfg.forwarding
+                  then "yes"
+                  else "no";
+                LinkLocalAddressing =
+                  if cfg.ipv6
+                  then "ipv6"
+                  else "no";
+                IPv6AcceptRA =
+                  if cfg.ipv6
+                  then "yes"
+                  else "no";
+              };
             };
           })
 
@@ -351,7 +359,12 @@ in {
                 matchConfig.Name = name;
                 linkConfig.RequiredForOnline = "no";
                 networkConfig = lib.mkMerge [
-                  {IPv4Forwarding = "yes";}
+                  {
+                    IPv4Forwarding =
+                      if cfg.forwarding
+                      then "yes"
+                      else "no";
+                  }
                   (lib.mkIf (cfg.staticIp.bridge != null) {Bridge = cfg.staticIp.bridge;})
                 ];
                 address = lib.mkIf (cfg.staticIp.bridge == null) [

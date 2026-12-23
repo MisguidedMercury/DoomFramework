@@ -45,11 +45,11 @@
 
       if [ -d "${cfg.custom.media}" ]; then
         idx=1
-        for f in $(find "${cfg.custom.media}" -maxdepth 1 -type f -iname '*.png' | sort); do
+        while IFS= read -r -d "" f; do
           printf -v frameName "frame-%04d.png" "$idx"
           cp "$f" "$themeDir/$frameName"
           idx=$((idx + 1))
-        done
+        done < <(find "${cfg.custom.media}" -maxdepth 1 -type f -iname '*.png' -print0 | sort -z)
       else
         ffmpeg -v error -i "${cfg.custom.media}" \
           -vf "fps=${toString cfg.custom.fps}${scaleFilter}" \
@@ -296,6 +296,10 @@ in {
           assertion = cfg.source != "custom" || cfg.custom.media != null;
           message = "doom.system.boot.plymouth.custom.media must be set when source = \"custom\".";
         }
+        {
+          assertion = cfg.source != "custom" || builtins.length cfg.custom.backgroundColor == 3;
+          message = "doom.system.boot.plymouth.custom.backgroundColor must have exactly 3 floats [r g b].";
+        }
       ];
 
       boot.plymouth =
@@ -307,8 +311,5 @@ in {
           inherit (cfg) logo;
         };
     })
-
-    (lib.mkIf (cfg.enable || (config.boot.plymouth.enable or false)) {
-      })
   ];
 }

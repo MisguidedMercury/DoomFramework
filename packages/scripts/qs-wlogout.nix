@@ -36,17 +36,17 @@ in
       }
 
       # Handle -es as a special case and filter it out
-      temp_args=""
+      args=()
       for arg in "$@"; do
         if [ "$arg" = "-es" ]; then
           SPANISH=1
         else
-          temp_args="$temp_args $arg"
+          args+=("$arg")
         fi
       done
 
-      # Reset positional parameters
-      eval "set -- $temp_args"
+      # Reset positional parameters safely without eval
+      set -- "''${args[@]}"
 
       while getopts ":i:q:h" opt; do
         case "$opt" in
@@ -70,13 +70,14 @@ in
           log "Failed to copy icons from nix store, creating fallback icons"
           # Fallback: create minimal icon set
           for icon in lock logout suspend hibernate shutdown reboot; do
-            ${pkgs.imagemagick}/bin/convert -size 64x64 xc:white -fill black -gravity center -pointsize 16 -annotate +0+0 "$icon" "$ICONS_DIR/$icon.png" 2>/dev/null || true
+            ${pkgs.imagemagick}/bin/magick -size 64x64 xc:white -fill black -gravity center -pointsize 16 -annotate +0+0 "$icon" "$ICONS_DIR/$icon.png" 2>/dev/null || true
           done
         }
       fi
 
       # Create temporary QML files
       tmpdir=$(${pkgs.coreutils}/bin/mktemp -d)
+      trap '${pkgs.coreutils}/bin/rm -rf "$tmpdir"' EXIT
       main_qml="$tmpdir/main.qml"
 
       log "ICONS_DIR=$ICONS_DIR"

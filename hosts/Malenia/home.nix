@@ -44,7 +44,8 @@
       # AI
       ai = {
         agents = {
-          claude_code.enable = true; # Claude Code
+          antigravity_cli.enable = true; # Antigravity CLI (`agy`)
+          claude_code.enable = false; # Claude Code
         };
         infra = {
           mcp.enable = false; # shared tool servers for AI agents

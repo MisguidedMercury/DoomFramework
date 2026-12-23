@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 
-# Use a dedicated narrow dark theme for the power menu
-config="$HOME/.config/rofi/power-menu.rasi"
+# Use a dedicated narrow dark theme for the power menu if present
+config="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/power-menu.rasi"
+rofi_args=(-dmenu -i -p "Power Menu")
+[ -f "$config" ] && rofi_args+=(-config "$config")
 
-actions=$(echo -e "  Lock\n  Shutdown\n  Reboot\n  Suspend\n  Hibernate\n󰞘  Logout")
+actions=$(printf "  Lock\n  Shutdown\n  Reboot\n  Suspend\n  Hibernate\n󰞘  Logout")
 
 # Display logout menu
-selected_option=$(echo -e "$actions" | rofi -dmenu -i -p "Power Menu" -config "${config}" || pkill -x rofi)
+selected_option=$(printf "%s\n" "$actions" | rofi "${rofi_args[@]}" || pkill -x rofi)
 
 # Perform actions based on the selected option
 case "$selected_option" in
@@ -26,6 +28,6 @@ case "$selected_option" in
   systemctl hibernate
   ;;
 *Logout)
-  loginctl kill-session "$XDG_SESSION_ID"
+  loginctl terminate-session "$XDG_SESSION_ID"
   ;;
 esac

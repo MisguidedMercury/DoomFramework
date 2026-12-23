@@ -29,7 +29,7 @@ import requests
 #   export WEATHER_TOOLTIP_MARKUP=1   # 1 to enable Pango markup, 0 to disable
 #   export WEATHER_LOC_ICON="📍"      # or "*" for ASCII-only
 #
-CACHE_DIR = os.path.expanduser("~/.cache")
+CACHE_DIR = os.getenv("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
 API_CACHE_PATH = os.path.join(CACHE_DIR, "open_meteo_cache.json")
 SIMPLE_TEXT_CACHE_PATH = os.path.join(CACHE_DIR, ".weather_cache")
 CACHE_TTL_SECONDS = int(os.getenv("WEATHER_CACHE_TTL", "600"))  # default 10 minutes
@@ -427,7 +427,7 @@ def fetch_place(lat: float, lon: float) -> Optional[str]:
             "format": "jsonv2",
             "accept-language": lang,
         }
-        headers = {"User-Agent": UA + " Weather.py/1.0"}
+        headers = {"User-Agent": "DoomFramework-Waybar-Weather/1.0"}
         resp = SESSION.get(base, params=params, headers=headers, timeout=TIMEOUT)
         resp.raise_for_status()
         data = resp.json()

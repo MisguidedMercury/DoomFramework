@@ -21,7 +21,7 @@
       then target
       else (pkg.meta.mainProgram or pkg.pname or pkg.name);
     envExports = lib.concatStringsSep "\n" (
-      lib.mapAttrsToList (k: v: ''export ${k}="${toString v}"'') env
+      lib.mapAttrsToList (k: v: "export ${k}=${lib.escapeShellArg (toString v)}") env
     );
   in
     pkgs.symlinkJoin {
@@ -57,7 +57,7 @@
           rm -f "$out/share/applications/${targetBin}.desktop"
           cp "${pkg}/share/applications/${targetBin}.desktop" "$out/share/applications/${name}.desktop"
           chmod u+w "$out/share/applications/${name}.desktop"
-          sed -i "s|^Exec=${targetBin}|Exec=${name}|g" "$out/share/applications/${name}.desktop"
+          sed -i "s|^Exec=${targetBin}\([[:space:]]\|$\)|Exec=${name}\1|g" "$out/share/applications/${name}.desktop"
           ${lib.optionalString (displayName != null) ''
           sed -i "s|^Name=.*|Name=${displayName}|g" "$out/share/applications/${name}.desktop"
         ''}

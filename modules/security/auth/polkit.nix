@@ -22,7 +22,7 @@
       extraSetup = ''
         unset QT_STYLE_OVERRIDE
         export QT_QUICK_CONTROLS_STYLE="''${QT_QUICK_CONTROLS_STYLE:-org.kde.desktop}"
-        export QML2_IMPORT_PATH="${pkgs.kdePackages.qqc2-desktop-style}/lib/qt-6/qml''${QML2_IMPORT_PATH:+:$QML2_IMPORT_PATH}"
+        export QML_IMPORT_PATH="${pkgs.kdePackages.qqc2-desktop-style}/lib/qt-6/qml''${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
         export QT_PLUGIN_PATH="${pkgs.kdePackages.qqc2-desktop-style}/lib/qt-6/plugins''${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
       '';
     };
@@ -63,7 +63,7 @@
       fi
     fi
     ${resolvedExtraSetup}
-    exec ${resolvedExecStart}
+    exec ${lib.optionalString (resolvedExecStart != null) resolvedExecStart}
   '';
 
   # Skip starting the standalone Polkit UI agent inside full DEs that ship their own

@@ -14,6 +14,8 @@ in {
       systemd.enable = true;
       settings = {
         enable-rpc = true;
+        # Keep RPC bound to loopback. If exposing beyond localhost, configure rpc-secret via sops.
+        rpc-listen-all = false;
         rpc-listen-port = 6800;
       };
     };

@@ -21,9 +21,8 @@ in {
       timeout = 10;
       timeout-low = 5;
       timeout-critical = 0;
-      fit-to-screen = false;
+      fit-to-screen = true;
       control-center-width = 500;
-      control-center-height = 1025;
       notification-window-width = 500;
       keyboard-shortcuts = true;
       image-visibility = "when-available";
@@ -119,8 +118,8 @@ in {
       }
       .notification-default-action:hover,
       .notification-action:hover {
-        color: #${config.lib.stylix.colors.base0B};
-        background: #${config.lib.stylix.colors.base0B}
+        color: #${config.lib.stylix.colors.base00};
+        background: #${config.lib.stylix.colors.base0B};
       }
       .notification-default-action {
         border-radius: 5px;

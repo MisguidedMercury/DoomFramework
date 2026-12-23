@@ -57,11 +57,11 @@ pkgs.writeShellScriptBin "qs-wallpapers" ''
     if [ -n "''${QS_PERF:-}" ]; then t0=$(now_ms); fi
 
     # Collect images deterministically, tolerate symlink loops and permission errors
-    mapfile -t IMAGES < <( { ${pkgs.findutils}/bin/find -L "$DIR" \
+    mapfile -d "" -t IMAGES < <( { ${pkgs.findutils}/bin/find -L "$DIR" \
         \( -type f -o -xtype f \) \
         \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.avif' -o -iname '*.bmp' -o -iname '*.tiff' \) \
         -print0 2>/dev/null || true; } \
-      | ${pkgs.coreutils}/bin/tr '\0' '\n' | ${pkgs.coreutils}/bin/sort )
+      | ${pkgs.coreutils}/bin/sort -z )
     if [ -n "''${QS_PERF:-}" ]; then t1=$(now_ms); echo "[perf] find_ms=$((t1 - t0))" >&2; fi
 
     if [ "''${#IMAGES[@]}" -eq 0 ]; then
@@ -74,12 +74,13 @@ pkgs.writeShellScriptBin "qs-wallpapers" ''
     fi
 
     tmpdir=$(${pkgs.coreutils}/bin/mktemp -d)
+    trap '${pkgs.coreutils}/bin/rm -rf "$tmpdir"' EXIT
     json="$tmpdir/walls.json"
     qml="$tmpdir/walls.qml"
 
-    # If a prebuilt manifest exists, reuse it to avoid rebuilding JSON at runtime
+    # Reuse prebuilt manifest only if it is newer than the wallpaper directory
     manifest="$CACHE/walls.json"
-    if [ -f "$manifest" ]; then
+    if [ -f "$manifest" ] && [ "$manifest" -nt "$DIR" ]; then
       ${pkgs.coreutils}/bin/cp -f "$manifest" "$json"
       if [ -n "''${QS_PERF:-}" ]; then t2=$(now_ms); echo "[perf] json_ms(prebuilt)=0" >&2; fi
     else
@@ -91,7 +92,7 @@ pkgs.writeShellScriptBin "qs-wallpapers" ''
         hash=$(${pkgs.coreutils}/bin/printf "%s" "$img" | ${pkgs.coreutils}/bin/sha256sum | ${pkgs.coreutils}/bin/cut -d" " -f1)
         thumb="$CACHE/$hash.png"
         if [ ! -f "$thumb" ]; then
-          ${pkgs.imagemagick}/bin/convert "$img" -auto-orient -thumbnail "''${SIZE}x''${SIZE}>" \
+          ${pkgs.imagemagick}/bin/magick "$img" -auto-orient -thumbnail "''${SIZE}x''${SIZE}>" \
             -background none -gravity center -extent "''${SIZE}x''${SIZE}" "$thumb" 2>/dev/null || true
         fi
         base=$(${pkgs.coreutils}/bin/basename "$img")
@@ -468,9 +469,10 @@ pkgs.writeShellScriptBin "qs-wallpapers" ''
 
     # Run QML runtime and capture selection from console
     [ -n "''${QS_PERF:-}" ] && echo "[perf] pre_qml_ms=$(( $(now_ms) - t2 ))" >&2
-    sel=$({ "$QML_BIN" "$qml" 2>&1 || true; } | ${pkgs.gawk}/bin/awk -F'SELECT:' '/SELECT:/{print $2}' | ${pkgs.coreutils}/bin/tail -n1)
+    sel_line=$({ "$QML_BIN" "$qml" 2>&1 || true; } | ${pkgs.gnugrep}/bin/grep 'SELECT:' | ${pkgs.coreutils}/bin/tail -n1 || true)
+    sel="''${sel_line#*SELECT:}"
 
-    if [ -n "''${sel:-}" ]; then
+    if [ -n "''${sel_line:-}" ] && [ -n "''${sel:-}" ]; then
       printf "%s\n" "$sel"
     fi
 ''

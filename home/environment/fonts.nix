@@ -14,7 +14,7 @@ in {
       nerd-fonts.jetbrains-mono
       nerd-fonts.iosevka
       nerd-fonts.victor-mono
-      # (google-fonts.override {fonts = ["Michroma"];})
+      (google-fonts.override {fonts = ["Michroma"];})
 
       font-awesome
       material-design-icons

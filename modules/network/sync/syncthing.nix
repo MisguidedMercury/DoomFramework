@@ -9,7 +9,7 @@ in {
     enable = lib.mkEnableOption "Syncthing feature set";
     user = lib.mkOption {
       type = lib.types.str;
-      default = "";
+      default = config.doom.user.name;
       description = "User to run Syncthing as.";
     };
     group = lib.mkOption {
@@ -21,7 +21,7 @@ in {
       type = lib.types.str;
       default =
         if cfg.user != ""
-        then "/home/${cfg.user}/.config/syncthing"
+        then "/home/${cfg.user}"
         else "/var/lib/syncthing";
       description = "Data directory for Syncthing.";
     };

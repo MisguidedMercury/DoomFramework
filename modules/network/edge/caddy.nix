@@ -9,12 +9,6 @@ in {
   options.doom.network.edge.caddy = {
     enable = lib.mkEnableOption "Caddy web server and reverse proxy (hardened system daemon)";
 
-    mutable = lib.mkOption {
-      type = lib.types.bool;
-      default = config.doom.system.runtime.environment.mutable;
-      description = "Whether Caddy should load configuration live from filesystem (mutable) or purely from the Nix store (immutable).";
-    };
-
     configDir = lib.mkOption {
       type = lib.types.nullOr lib.types.path;
       default = config.doom.system.runtime.environment.mkSource "caddy";
@@ -81,7 +75,7 @@ in {
     networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall [80 443];
 
     systemd.tmpfiles.rules = [
-      "d /var/www/sites 2775 caddy users - -"
+      "d /var/www/sites 0755 caddy caddy - -"
     ];
 
     # Hardened systemd daemon running under dedicated caddy:caddy user

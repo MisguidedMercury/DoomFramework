@@ -112,6 +112,8 @@ in {
           allowedTCPPortRanges = lib.mkForce [];
           allowedUDPPorts = lib.mkForce [];
           allowedUDPPortRanges = lib.mkForce [];
+          trustedInterfaces = lib.mkForce [];
+          extraInputRules = lib.mkForce "";
         };
       })
     ]))

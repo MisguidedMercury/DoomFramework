@@ -45,10 +45,6 @@ in {
       pkgs.age
     ];
 
-    environment.sessionVariables = {
-      SOPS_AGE_KEY_FILE = cfg.keyFile;
-    };
-
     sops = {
       defaultSopsFile = lib.mkIf (cfg.defaultSopsFile != null) cfg.defaultSopsFile;
 
@@ -59,7 +55,7 @@ in {
         inherit (cfg) sshKeyPaths;
       };
 
-      validateSopsFiles = false;
+      validateSopsFiles = true;
     };
   };
 }

@@ -16,10 +16,16 @@
       export SLSKD_URL="''${SLSKD_URL:-http://127.0.0.1:${toString cfg.port}}"
       ${lib.optionalString (cfg.sopsFile != null) ''
         if [ -r "${config.sops.secrets.slskd.path}" ]; then
-          set -a
-          # shellcheck disable=SC1091
-          . "${config.sops.secrets.slskd.path}"
-          set +a
+          while IFS='=' read -r key value; do
+            case "$key" in
+              "" | \#*) continue ;;
+              *)
+                if [[ "$key" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+                  export "$key=$value"
+                fi
+                ;;
+            esac
+          done < "${config.sops.secrets.slskd.path}"
         fi
       ''}
       exec npx -y @abl030/slskd-mcp "$@"

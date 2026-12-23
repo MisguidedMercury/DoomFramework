@@ -62,7 +62,10 @@ in {
       }
     ];
 
-    networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall [cfg.port];
+    networking.firewall = lib.mkIf cfg.openFirewall {
+      allowedTCPPorts = [cfg.port];
+      allowedUDPPorts = [7359];
+    };
 
     sops.secrets.jellyfin-url = lib.mkIf (cfg.sopsFile != null && cfg.publishedServerUrl == null) {
       sopsFile = cfg.sopsFile;

@@ -22,7 +22,7 @@ in {
 
     allowedSubnets = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = ["192.168.0.1/24"];
+      default = ["192.168.0.0/24"];
       description = "Subnets allowed to query DNS and access the Web UI when openFirewall is false.";
     };
 

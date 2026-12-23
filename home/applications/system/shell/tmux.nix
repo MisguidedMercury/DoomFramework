@@ -107,8 +107,8 @@ in {
           -h 80% \
           -E "lazygit"
 
-        bind C-n display-popup -E 'bash -i -c "read -p \"Session name: \" name; tmux new-session -d -s \$name && tmux switch-client -t \$name"'
-        bind C-j display-popup -E "tmux list-sessions | sed -E 's/:.*$//' | grep -v \"^$(tmux display-message -p '#S')\$\" | fzf --reverse | xargs tmux switch-client -t"
+        bind C-n display-popup -E 'bash -c '\''read -r -p "Session name: " name; [ -n "$name" ] && tmux new-session -d -s "$name" && tmux switch-client -t "$name"'\'''
+        bind C-j display-popup -E 'bash -c '\''cur=$(tmux display-message -p "#S"); tmux list-sessions -F "#S" | grep -Fxv "$cur" | fzf --reverse | xargs -r tmux switch-client -t'\'''
 
         bind C-r display-popup \
           -d "#{pane_current_path}" \
@@ -143,7 +143,7 @@ in {
         set -g window-status-style "fg=#c8d3f5,bg=#222436,none"
 
         # Statusline - current window
-        set -g window-status-current-format "#[fg=#82aaff,bg=#222436] #I: #[fg=#c099ff,bg=#222436](✓) #[fg=#86e1fc,bg=#222436]#(echo '#{pane_current_path}' | rev | cut -d'/' -f-2 | rev) #[fg=#c099ff,bg=#222436]"
+        set -g window-status-current-format "#[fg=#82aaff,bg=#222436] #I: #[fg=#c099ff,bg=#222436](✓) #[fg=#86e1fc,bg=#222436]#{b:d:pane_current_path}/#{b:pane_current_path} #[fg=#c099ff,bg=#222436]"
 
         # Statusline - other windows
         set -g window-status-format "#[fg=#82aaff,bg=#222436] #I: #[fg=#c8d3f5,bg=#222436]#W"

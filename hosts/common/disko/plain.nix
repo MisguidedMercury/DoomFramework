@@ -46,6 +46,8 @@
                     mountOptions = [
                       "noatime"
                       "compress=zstd"
+                      "nodev"
+                      "nosuid"
                     ];
                     mountpoint = "/home";
                   };
@@ -53,6 +55,8 @@
                     mountOptions = [
                       "noatime"
                       "compress=zstd"
+                      "nodev"
+                      "nosuid"
                     ];
                     mountpoint = "/nix";
                   };

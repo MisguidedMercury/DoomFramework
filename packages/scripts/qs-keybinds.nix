@@ -40,15 +40,21 @@ pkgs.writeShellScriptBin "qs-keybinds" ''
         m) MODE="$OPTARG" ;;
         h) usage; exit 0 ;;
         :) echo "Missing argument for -$OPTARG" >&2; exit 2 ;;
-        \\?) echo "Unknown option -$OPTARG" >&2; usage; exit 2 ;;
+        \?) echo "Unknown option -$OPTARG" >&2; usage; exit 2 ;;
       esac
     done
+
+    if [[ "$MODE" == *"/"* || "$MODE" == *".."* ]]; then
+      echo "Error: Invalid mode '$MODE'" >&2
+      exit 2
+    fi
 
     # Perf timing helpers
     now_ms() { ${pkgs.coreutils}/bin/date +%s%3N; }
     if [ -n "''${QS_PERF:-}" ]; then t0=$(now_ms); fi
 
     tmpdir=$(${pkgs.coreutils}/bin/mktemp -d)
+    trap '${pkgs.coreutils}/bin/rm -rf "$tmpdir"' EXIT
     json="$tmpdir/keybinds.json"
     qml="$tmpdir/keybinds.qml"
 
@@ -605,17 +611,22 @@ pkgs.writeShellScriptBin "qs-keybinds" ''
     fi
 
     # Handle keybind selection
-    keybind_result=$(echo "$output" | ${pkgs.gawk}/bin/awk -F'KEYBIND:' '/KEYBIND:/{print $2}' | ${pkgs.coreutils}/bin/tail -n1)
-    if [ -n "''${keybind_result:-}" ]; then
-      keybind=$(echo "$keybind_result" | ${pkgs.coreutils}/bin/cut -d'|' -f1)
-      description=$(echo "$keybind_result" | ${pkgs.coreutils}/bin/cut -d'|' -f2-)
+    keybind_line=$(printf '%s\n' "$output" | ${pkgs.gnugrep}/bin/grep 'KEYBIND:' | ${pkgs.coreutils}/bin/tail -n1 || true)
+    keybind_result="''${keybind_line#*KEYBIND:}"
+    if [ -n "''${keybind_line:-}" ] && [ -n "''${keybind_result:-}" ]; then
+      keybind=$(printf '%s' "$keybind_result" | ${pkgs.coreutils}/bin/cut -d'|' -f1)
+      description=$(printf '%s' "$keybind_result" | ${pkgs.coreutils}/bin/cut -d'|' -f2-)
 
-      # Copy keybind to clipboard
-      echo -n "$keybind" | ${pkgs.wl-clipboard}/bin/wl-copy
+      # Copy keybind to clipboard (Wayland or X11)
+      if [ -n "''${WAYLAND_DISPLAY:-}" ]; then
+        printf '%s' "$keybind" | ${pkgs.wl-clipboard}/bin/wl-copy
+      elif command -v xclip >/dev/null 2>&1; then
+        printf '%s' "$keybind" | xclip -selection clipboard
+      fi
 
       # Show notification
-      ${pkgs.libnotify}/bin/notify-send "Keybind Copied" "$keybind\\n$description" -i keyboard -t 3000
+      ${pkgs.libnotify}/bin/notify-send "Keybind Copied" "$keybind"$'\n'"$description" -i keyboard -t 3000
 
-      printf "Copied to clipboard: %s\\n" "$keybind"
+      printf "Copied to clipboard: %s\n" "$keybind"
     fi
 ''

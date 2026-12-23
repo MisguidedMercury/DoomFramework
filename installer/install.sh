@@ -95,8 +95,10 @@ sed -i "s|^\( *disko.devices.disk.main.device = \).*|\1\"$stable\";|" "hosts/$ho
 
 if $detect || grep -q PLACEHOLDER "hosts/$host/hardware-configuration.nix"; then
   echo "--> Detecting the hardware"
-  nixos-generate-config --no-filesystems --show-hardware-config >/tmp/doom-hardware.nix
-  cp /tmp/doom-hardware.nix "hosts/$host/hardware-configuration.nix"
+  hwtmp="$(mktemp)"
+  nixos-generate-config --no-filesystems --show-hardware-config >"$hwtmp"
+  cp "$hwtmp" "hosts/$host/hardware-configuration.nix"
+  rm -f "$hwtmp"
 fi
 
 echo "--> Preparing the disk (an encrypted layout asks for a new password now)"

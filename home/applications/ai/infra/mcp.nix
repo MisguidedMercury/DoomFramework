@@ -499,6 +499,17 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = cfg.routingProfiles == {} || cfg.routingProfiles ? ${cfg.defaultRoutingProfile};
+        message = "doom.home.apps.ai.infra.mcp.defaultRoutingProfile (\"${cfg.defaultRoutingProfile}\") must match a key in routingProfiles.";
+      }
+      {
+        assertion = lib.elem cfg.host ["127.0.0.1" "::1" "localhost"];
+        message = "doom.home.apps.ai.infra.mcp.host must be loopback while /mcp is listed in public_paths.";
+      }
+    ];
+
     programs.mcp = {
       enable = true;
       servers =

@@ -6,7 +6,7 @@
 }: let
   cfg = config.doom.desktop.dms.greetd;
   sessions = "${config.services.displayManager.sessionData.desktops}/share/wayland-sessions:${config.services.displayManager.sessionData.desktops}/share/xsessions";
-  tuigreetCmd = lib.concatStringsSep " " (
+  tuigreetCmd = lib.escapeShellArgs (
     [
       "${pkgs.tuigreet}/bin/tuigreet"
       "--time"

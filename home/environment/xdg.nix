@@ -134,7 +134,7 @@
       "text/x-lua"
       "text/x-nix"
       "text/x-python"
-      "text/rustsrc"
+      "text/rust"
       "text/x-sh"
       "text/markdown"
       "text/x-tex"

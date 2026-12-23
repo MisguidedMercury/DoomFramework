@@ -36,11 +36,10 @@ in {
       enable = lib.mkOption {
         type = lib.types.bool;
         default =
-          cfg.mode
-          == "hibernate"
-          || cfg.mode == "suspend-then-hibernate"
-          || cfg.lidSwitch == "hibernate"
-          || cfg.lidSwitch == "suspend-then-hibernate";
+          lib.elem cfg.mode ["hibernate" "suspend-then-hibernate"]
+          || lib.elem cfg.lidSwitch ["hibernate" "suspend-then-hibernate"]
+          || lib.elem cfg.lidSwitchExternalPower ["hibernate" "suspend-then-hibernate"]
+          || lib.elem cfg.lidSwitchDocked ["hibernate" "suspend-then-hibernate"];
         description = "Enable kernel resume support for hibernation.";
       };
 
@@ -118,11 +117,11 @@ in {
         ];
 
       services.udev.extraRules = ''
-        ACTION=="add|change", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", ATTR{charge_control_end_threshold}="${toString cfg.battery.maxCharge}"
-        ACTION=="add|change", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", ATTR{charge_stop_threshold}="${toString cfg.battery.maxCharge}"
+        ACTION=="add", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", ATTR{charge_control_end_threshold}="${toString cfg.battery.maxCharge}"
+        ACTION=="add", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", ATTR{charge_stop_threshold}="${toString cfg.battery.maxCharge}"
         ${lib.optionalString (cfg.battery.startCharge != null) ''
-          ACTION=="add|change", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", ATTR{charge_control_start_threshold}="${toString cfg.battery.startCharge}"
-          ACTION=="add|change", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", ATTR{charge_start_threshold}="${toString cfg.battery.startCharge}"
+          ACTION=="add", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", ATTR{charge_control_start_threshold}="${toString cfg.battery.startCharge}"
+          ACTION=="add", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", ATTR{charge_start_threshold}="${toString cfg.battery.startCharge}"
         ''}
       '';
     })

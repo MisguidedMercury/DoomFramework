@@ -38,8 +38,8 @@
       case "''${1:-}" in
         wm) wm ;;
         bar) bar ;;
-        is-bar) [ "$(bar)" = "$2" ] ;;
-        is-wm) [ "$(wm)" = "$2" ] ;;
+        is-bar) [ "$(bar)" = "''${2:-}" ] ;;
+        is-wm) [ "$(wm)" = "''${2:-}" ] ;;
         hyprland | niri | sway | mango | river | qtile | i3)
           mkdir -p "$run"
           echo "$1" >"$run/wm"
@@ -154,6 +154,10 @@
           esac
           ;;
         switch)
+          if [ "$wm" = i3 ]; then
+            echo "i3 runs on X11 and uses its own bar." >&2
+            exit 1
+          fi
           current="$(doom-session bar)"
           next="''${2:-}"
           if [ -z "$next" ]; then
@@ -184,7 +188,7 @@
           esac
           ;;
         *)
-          sed -n 's/^        *\([a-z-]*\)) .*/\1/p' "$0" | sort -u
+          sed -n 's/^  *\([a-z-]*\)) .*/\1/p' "$0" | sort -u
           ;;
       esac
     '';

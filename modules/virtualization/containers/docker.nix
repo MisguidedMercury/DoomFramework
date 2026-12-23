@@ -51,9 +51,6 @@ in {
         ipv6 = false;
       };
     };
-    environment.systemPackages = with pkgs; [
-      docker-buildx
-    ];
 
     systemd.services.docker-cache-prune = lib.mkIf cfg.autoPrune.enable {
       description = "Prune stale Docker BuildKit cache and dangling images (safe for stopped containers)";

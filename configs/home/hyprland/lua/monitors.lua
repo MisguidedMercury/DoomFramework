@@ -12,7 +12,7 @@ local function parse_monitor(entry)
   end
 
   line = line:gsub("^monitor%s*=%s*", "")
-  local output, mode, position, scale = line:match("^([^,]+),([^,]+),([^,]+),(.+)$")
+  local output, mode, position, scale = line:match("^([^,]*),([^,]+),([^,]+),(.+)$")
   if not output then
     return nil
   end

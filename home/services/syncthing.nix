@@ -132,7 +132,7 @@ in {
           patterns = (lib.optionals folder.useDefaultDevIgnores defaultDevIgnores) ++ folder.extraIgnores;
           relPath = lib.removePrefix "${config.home.homeDirectory}/" folder.path;
         in
-          lib.mkIf (patterns != []) {
+          lib.mkIf (patterns != [] && lib.hasPrefix "${config.home.homeDirectory}/" folder.path) {
             "${relPath}/.stignore".text = lib.concatStringsSep "\n" patterns + "\n";
           }
       )

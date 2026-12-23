@@ -9,8 +9,8 @@ in {
     enable = lib.mkEnableOption "pgAdmin 4 web interface";
 
     dataPath = lib.mkOption {
-      type = lib.types.path;
-      default = /var/lib/pgadmin;
+      type = lib.types.str;
+      default = "/var/lib/pgadmin";
       description = ''
         Host directory path for persistent pgAdmin data.
         Must be writable by UID/GID 5050.
@@ -21,7 +21,7 @@ in {
     sopsFile = lib.mkOption {
       type = lib.types.nullOr lib.types.path;
       default = null;
-      description = "SOPS file containing pgadmin credentials.";
+      description = "SOPS dotenv file containing pgadmin environment secrets (KEY=VALUE lines).";
     };
 
     port = lib.mkOption {
@@ -55,12 +55,12 @@ in {
 
     sops.secrets.pgadmin = lib.mkIf (cfg.sopsFile != null) {
       sopsFile = cfg.sopsFile;
-      format = "yaml";
+      format = "dotenv";
     };
 
     # Automatically set ownership to 5050:5050 on boot/activation
     systemd.tmpfiles.rules = [
-      "d ${toString cfg.dataPath} 0700 5050 5050 -"
+      "d ${cfg.dataPath} 0700 5050 5050 -"
     ];
 
     virtualisation.oci-containers.containers.pgadmin = {

@@ -162,13 +162,14 @@ in {
           enabledVms)}
       '';
 
-      # Allow microvm hypervisor to access block devices (e.g. ZFS Zvols)
-      users.users.microvm.extraGroups = ["disk" "kvm"];
-      systemd.services."microvm@".serviceConfig.SupplementaryGroups = ["disk" "kvm"];
+      # Allow microvm hypervisor to access KVM. For raw ZFS zvol access, add targeted
+      # udev rules for those devices instead of granting the broad `disk` group.
+      users.users.microvm.extraGroups = ["kvm"];
+      systemd.services."microvm@".serviceConfig.SupplementaryGroups = ["kvm"];
     }))
     (lib.mkIf (cfg.enable && cfg.hostBridge.enable) {
       systemd.network = {
-        enable = true;
+        enable = lib.mkDefault true;
         netdevs."10-${cfg.hostBridge.bridgeName}" = {
           netdevConfig = {
             Kind = "bridge";
@@ -211,7 +212,7 @@ in {
           internalIPs = [cfg.hostBridge.subnet];
         };
         firewall = {
-          allowedUDPPorts = lib.optionals cfg.hostBridge.dhcp.enable [67];
+          interfaces.${cfg.hostBridge.bridgeName}.allowedUDPPorts = lib.optionals cfg.hostBridge.dhcp.enable [67];
           trustedInterfaces = [cfg.hostBridge.bridgeName];
         };
       };
@@ -219,6 +220,8 @@ in {
     (lib.mkIf cfg.guest.optimizations.enable {
       # 1. Prevent bundling hundreds of physical SATA/SCSI/USB drivers into the guest initrd
       boot.initrd.includeDefaultModules = lib.mkDefault false;
+      # 2. Use minimal scripted initrd instead of systemd-in-initrd
+      boot.initrd.systemd.enable = lib.mkDefault false;
 
       # 3. Embed only virtio hypervisor drivers and guest filesystems
       boot.initrd.kernelModules = [

@@ -2,12 +2,14 @@
   pkgs,
   cheatsheets,
 }:
+let
+  parser = import ./cheatsheets-parser.nix {inherit pkgs cheatsheets;};
+in
 pkgs.writeShellScriptBin "qs-cheatsheets" ''
-    #!/usr/bin/env bash
     set -euo pipefail
 
     # Configurable defaults via env
-    CATEGORY="''${CHEATSHEETS_CATEGORY:-emacs}"
+    CATEGORY="''${CHEATSHEETS_CATEGORY:-doomframework}"
     LANGUAGE="''${CHEATSHEETS_LANGUAGE:-en}"
 
     usage() {
@@ -15,7 +17,7 @@ pkgs.writeShellScriptBin "qs-cheatsheets" ''
   Usage: qs-cheatsheets [options]
 
   Options:
-    -c CATEGORY   Category to display (emacs|hyprland|kitty|wezterm|yazi|nixos) (default: emacs)
+    -c CATEGORY   Category to display (default: doomframework)
     -l LANGUAGE   Language (en|es) (default: en)
     -h            Show this help
   EOF
@@ -47,6 +49,12 @@ pkgs.writeShellScriptBin "qs-cheatsheets" ''
       esac
     done
 
+    # Reject path traversal in category name
+    if [[ "$CATEGORY" == *"/"* || "$CATEGORY" == *".."* ]]; then
+      echo "Error: Invalid category '$CATEGORY'" >&2
+      exit 1
+    fi
+
     # Validate category (dynamically check if directory exists or is "root")
     if [[ "$CATEGORY" != "root" && ! -d "${cheatsheets}/$CATEGORY" ]]; then
       echo "Error: Category directory '$CATEGORY' not found in cheatsheets/" >&2
@@ -67,13 +75,14 @@ pkgs.writeShellScriptBin "qs-cheatsheets" ''
     if [ -n "''${QS_PERF:-}" ]; then t0=$(now_ms); fi
 
     tmpdir=$(${pkgs.coreutils}/bin/mktemp -d)
+    trap '${pkgs.coreutils}/bin/rm -rf "$tmpdir"' EXIT
     files_json="$tmpdir/files.json"
     categories_json="$tmpdir/categories.json"
     qml="$tmpdir/cheatsheets.qml"
 
     # Helper: convert all markdown to HTML for better rendering fidelity
     convert_markdown_sets() {
-      # Simple on-disk cache to speed up launches
+      # Content-addressed cache keyed by store path / content hash so Nix store epoch mtimes don't serve stale HTML
       CACHE_ROOT="''${XDG_CACHE_HOME:-$HOME/.cache}/qs-html/cheatsheets"
 
       # Iterate all generated files_*.json manifests
@@ -94,10 +103,11 @@ pkgs.writeShellScriptBin "qs-cheatsheets" ''
           base="$(basename "$src")"
           base_noext="''${base%.*}"
           out="$outdir/''${base_noext}.html"
-          cache="$cachedir/''${base_noext}.html"
+          src_hash=$(${pkgs.coreutils}/bin/sha256sum "$src" | ${pkgs.coreutils}/bin/cut -d' ' -f1)
+          cache="$cachedir/''${base_noext}-''${src_hash}.html"
 
-          # If cache is newer than source, reuse it
-          if [ -f "$cache" ] && [ "$cache" -nt "$src" ]; then
+          # Reuse cached HTML if the content hash matches
+          if [ -f "$cache" ]; then
             ${pkgs.coreutils}/bin/cp -f "$cache" "$out"
             continue
           fi
@@ -111,7 +121,7 @@ pkgs.writeShellScriptBin "qs-cheatsheets" ''
           else
             # Fallback: escape and wrap in <pre>
             esc=$(<"$src" ${pkgs.gnused}/bin/sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
-            printf '<pre style=\"white-space:pre-wrap;\">%s</pre>' \"$esc\" | ${pkgs.coreutils}/bin/tee \"$out\" > \"$cache\" >/dev/null
+            printf '<pre style="white-space:pre-wrap;">%s</pre>' "$esc" | ${pkgs.coreutils}/bin/tee "$out" > "$cache"
           fi
         done < <(${pkgs.jq}/bin/jq -r '.[] | .path // empty' "$json" 2>/dev/null)
       done
@@ -119,13 +129,13 @@ pkgs.writeShellScriptBin "qs-cheatsheets" ''
 
     # Generate data
     if [ -n "''${QS_PERF:-}" ]; then t1=$(now_ms); fi
-    ${import ./cheatsheets-parser.nix {inherit pkgs cheatsheets;}}/bin/cheatsheets-parser files "$CATEGORY" "$LANGUAGE" > "$files_json"
-    ${import ./cheatsheets-parser.nix {inherit pkgs cheatsheets;}}/bin/cheatsheets-parser categories > "$categories_json"
+    ${parser}/bin/cheatsheets-parser files "$CATEGORY" "$LANGUAGE" > "$files_json"
+    ${parser}/bin/cheatsheets-parser categories > "$categories_json"
 
     # Generate files for all categories and languages for switching
     # First generate root directory files
     for lang in en es; do
-      ${import ./cheatsheets-parser.nix {inherit pkgs cheatsheets;}}/bin/cheatsheets-parser files "root" "$lang" > "$tmpdir/files_root_''${lang}.json" 2>/dev/null || echo '[]' > "$tmpdir/files_root_''${lang}.json"
+      ${parser}/bin/cheatsheets-parser files "root" "$lang" > "$tmpdir/files_root_''${lang}.json" 2>/dev/null || echo '[]' > "$tmpdir/files_root_''${lang}.json"
     done
 
     # Then dynamically discover all category directories
@@ -134,7 +144,7 @@ pkgs.writeShellScriptBin "qs-cheatsheets" ''
         if [ -d "$category_dir" ]; then
           category=$(basename "$category_dir")
           for lang in en es; do
-            ${import ./cheatsheets-parser.nix {inherit pkgs cheatsheets;}}/bin/cheatsheets-parser files "$category" "$lang" > "$tmpdir/files_''${category}_''${lang}.json" 2>/dev/null || echo '[]' > "$tmpdir/files_''${category}_''${lang}.json"
+            ${parser}/bin/cheatsheets-parser files "$category" "$lang" > "$tmpdir/files_''${category}_''${lang}.json" 2>/dev/null || echo '[]' > "$tmpdir/files_''${category}_''${lang}.json"
           done
         fi
       done
@@ -457,13 +467,13 @@ pkgs.writeShellScriptBin "qs-cheatsheets" ''
     }
 
     Shortcut {
-      sequences: [ "N", "Right" ]
+      sequences: [ "Alt+N", "Alt+Right" ]
       context: Qt.ApplicationShortcut
       onActivated: win.gotoNextMatch()
     }
 
     Shortcut {
-      sequences: [ "P", "Left" ]
+      sequences: [ "Alt+P", "Alt+Left" ]
       context: Qt.ApplicationShortcut
       onActivated: win.gotoPrevMatch()
     }

@@ -21,7 +21,7 @@ in {
 
       allowedRates = lib.mkOption {
         type = lib.types.listOf lib.types.int;
-        default = [48000];
+        default = [44100 48000];
         example = [44100 48000 88200 96000 176400 192000];
         description = "Allowed dynamic sample rates (Hz) for native hi-res playback without resampling.";
       };

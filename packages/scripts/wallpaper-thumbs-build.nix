@@ -1,10 +1,9 @@
 {pkgs}:
 pkgs.writeShellScriptBin "wallpaper-thumbs-build" ''
-    #!/usr/bin/env bash
     set -euo pipefail
 
     DIR="''${WALL_DIR:-$HOME/Pictures/Wallpapers}"
-    CACHE="''${WALL_CACHE_DIR:-$HOME/.cache/wallthumbs}"
+    CACHE="''${WALL_CACHE_DIR:-''${XDG_CACHE_HOME:-$HOME/.cache}/wallthumbs}"
     SIZE="''${WALL_THUMB_SIZE:-256}"
     PARALLEL="''${WALL_PARALLEL:-0}"
     QUIET="0"
@@ -15,7 +14,7 @@ pkgs.writeShellScriptBin "wallpaper-thumbs-build" ''
 
   Options:
     -d DIR   Wallpapers directory (default: $HOME/Pictures/Wallpapers)
-    -t DIR   Thumbnail cache directory (default: $HOME/.cache/wallthumbs)
+    -t DIR   Thumbnail cache directory (default: $XDG_CACHE_HOME/wallthumbs)
     -s N     Thumb size in px (square) (default: 256)
     -p N     Parallel jobs (0 = serial) (default: 0)
     -q       Quiet mode
@@ -44,27 +43,45 @@ pkgs.writeShellScriptBin "wallpaper-thumbs-build" ''
     mkdir -p "$CACHE"
 
     # Gather images deterministically; follow symlinks and ignore errors
-    mapfile -t IMAGES < <( { ${pkgs.findutils}/bin/find -L "$DIR" \
+    mapfile -d "" -t IMAGES < <( { ${pkgs.findutils}/bin/find -L "$DIR" \
         \( -type f -o -xtype f \) \
         \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.avif' -o -iname '*.bmp' -o -iname '*.tiff' \) \
         -print0 2>/dev/null || true; } \
-      | ${pkgs.coreutils}/bin/tr '\0' '\n' | ${pkgs.coreutils}/bin/sort )
+      | ${pkgs.coreutils}/bin/sort -z )
 
     if [ "''${#IMAGES[@]}" -eq 0 ]; then
       exit 0
     fi
 
-    # Generate thumbnails (serial loop)
-    for img in "''${IMAGES[@]}"; do
-      hash=$(${pkgs.coreutils}/bin/printf "%s" "$img" | ${pkgs.openssl}/bin/openssl dgst -sha256 -r | ${pkgs.gawk}/bin/awk '{print $1}')
+    build_one() {
+      local img="$1"
+      local hash out
+      hash=$(${pkgs.coreutils}/bin/printf "%s" "$img" | ${pkgs.coreutils}/bin/sha256sum | ${pkgs.coreutils}/bin/cut -d' ' -f1)
       out="$CACHE/$hash.png"
       if [ -f "$out" ]; then
-        continue
+        return 0
       fi
-      ${pkgs.imagemagick}/bin/convert "$img" -auto-orient -thumbnail "''${SIZE}x''${SIZE}>" \
+      ${pkgs.imagemagick}/bin/magick "$img" -auto-orient -thumbnail "''${SIZE}x''${SIZE}>" \
         -background none -gravity center -extent "''${SIZE}x''${SIZE}" "$out" 2>/dev/null || true
       if [ "$QUIET" != "1" ]; then
         echo "thumb: $out"
       fi
-    done
+    }
+
+    if [ "$PARALLEL" -gt 1 ] 2>/dev/null; then
+      running=0
+      for img in "''${IMAGES[@]}"; do
+        build_one "$img" &
+        running=$((running + 1))
+        if [ "$running" -ge "$PARALLEL" ]; then
+          wait -n || true
+          running=$((running - 1))
+        fi
+      done
+      wait || true
+    else
+      for img in "''${IMAGES[@]}"; do
+        build_one "$img"
+      done
+    fi
 ''

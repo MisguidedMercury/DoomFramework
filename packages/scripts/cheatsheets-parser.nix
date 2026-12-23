@@ -3,7 +3,6 @@
   cheatsheets,
 }:
 pkgs.writeShellScriptBin "cheatsheets-parser" ''
-    #!/usr/bin/env bash
     set -euo pipefail
 
     # Default paths
@@ -11,20 +10,25 @@ pkgs.writeShellScriptBin "cheatsheets-parser" ''
 
     # Handle arguments
     MODE="''${1:-files}"
-    CATEGORY="''${2:-emacs}"
+    CATEGORY="''${2:-doomframework}"
     LANGUAGE="''${3:-en}"
+
+    if [[ "$CATEGORY" == *"/"* || "$CATEGORY" == *".."* ]]; then
+      echo "Error: Invalid category '$CATEGORY'" >&2
+      exit 1
+    fi
 
     usage() {
       cat <<EOF
   Usage: cheatsheets-parser [MODE] [CATEGORY] [LANGUAGE]
 
   MODE: files|content|categories
-  CATEGORY: emacs|hyprland|kitty|wezterm|yazi|nix|root|etc.
+  CATEGORY: doomframework|git|kitty|nixos|tmux|root|etc.
   LANGUAGE: en|es
 
   Examples:
-    cheatsheets-parser files emacs en       # List English emacs cheatsheet files
-    cheatsheets-parser content emacs en     # Get content for all English emacs files
+    cheatsheets-parser files doomframework en     # List English doomframework cheatsheet files
+    cheatsheets-parser content git en             # Get content for all English git files
   EOF
     }
 
@@ -159,6 +163,10 @@ pkgs.writeShellScriptBin "cheatsheets-parser" ''
         FILENAME="''${4:-}"
 
         if [[ -n "$FILENAME" ]]; then
+          if [[ "$FILENAME" == *"/"* || "$FILENAME" == *".."* ]]; then
+            echo "Error: Invalid filename '$FILENAME'" >&2
+            exit 1
+          fi
           # Single file content
           if [[ -f "$CHEATSHEETS_DIR/$CATEGORY/$FILENAME" ]]; then
             cat "$CHEATSHEETS_DIR/$CATEGORY/$FILENAME"

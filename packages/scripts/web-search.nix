@@ -25,23 +25,24 @@ pkgs.writeShellScriptBin "web-search" ''
 
   main() {
     # Pass the list to rofi
-    platform=$( (gen_list) | ${pkgs.rofi}/bin/rofi -dmenu -config ~/.config/rofi/config-long.rasi )
+    platform=$( (gen_list) | ${pkgs.rofi}/bin/rofi -dmenu -config "''${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-long.rasi" )
 
-    if [[ -n "$platform" ]]; then
-      query=$( (echo ) | ${pkgs.rofi}/bin/rofi -dmenu -config ~/.config/rofi/config-long.rasi )
+    if [[ -n "$platform" && -n "''${URLS[$platform]+x}" ]]; then
+      query=$( (echo ) | ${pkgs.rofi}/bin/rofi -dmenu -config "''${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config-long.rasi" )
 
       if [[ -n "$query" ]]; then
-        url=''${URLS[$platform]}$query
+        encoded=$(${pkgs.jq}/bin/jq -rn --arg q "$query" '$q|@uri')
+        url="''${URLS[$platform]}$encoded"
         xdg-open "$url"
       else
-        exit
+        exit 0
       fi
     else
-      exit
+      exit 0
     fi
   }
 
-   main
+  main
 
-   exit 0
+  exit 0
 ''

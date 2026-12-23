@@ -50,7 +50,10 @@
 in {
   options.doom.security.disk.tpm_unlock.enable = lib.mkEnableOption ''
     unlocking the encrypted disk with the TPM chip instead of a password.
-    Run `sudo doom-tpm-unlock` once after the install. The password stays as a fallback
+    Run `sudo doom-tpm-unlock` once after the install. The password stays as a fallback.
+    NOTE: PCR 7 only protects against booting unsigned kernels/USBs when Secure Boot
+    is enabled (e.g. via Lanzaboote); with Secure Boot off, TPM auto-unlock is a
+    convenience feature rather than a physical-attack boundary
   '';
 
   config = lib.mkIf cfg.enable {
@@ -62,6 +65,7 @@ in {
     ];
 
     boot = {
+      initrd.systemd.enable = lib.mkDefault true;
       initrd.luks.devices.cryptroot.crypttabExtraOpts = [
         "tpm2-device=auto"
         "tpm2-measure-pcr=yes"

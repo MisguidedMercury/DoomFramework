@@ -11,13 +11,14 @@
 #
 # (see the bottom of the script for more information)
 
-export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/1000/bus"
+export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=/run/user/$(id -u)/bus}"
 
 # get the battery state from the udev rule
 BATTERY_STATE=$1
 
 # get the battery percentage using upower (waybar dependency)
-BAT_PATH=$(upower -e | grep BAT | head -n 1)
+BAT_PATH=$(upower -e | grep BAT | head -n 1 || true)
+[ -n "$BAT_PATH" ] || exit 0
 BATTERY_LEVEL=$(upower -i "$BAT_PATH" | awk '/percentage:/ {print $2}' | tr -d '%')
 
 # set the battery charging state and icon
@@ -27,7 +28,7 @@ case "$BATTERY_STATE" in
   BATTERY_ICON="090-charging"
   ;;
 "discharging")
-  BATTERY_CHARGING="Disharging"
+  BATTERY_CHARGING="Discharging"
   BATTERY_ICON="090"
   ;;
 esac

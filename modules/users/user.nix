@@ -27,9 +27,15 @@ in {
     };
 
     hashedPassword = lib.mkOption {
-      type = lib.types.str;
+      type = lib.types.nullOr lib.types.str;
       default = "$y$j9T$FgLHdnZZEwfPwFu2GZ6sp1$uw9INKFu/JUeYR4Ldv1lNajyat4L5PsnLiEweuInFXB";
-      description = "Login password, as a hash from `mkpasswd`. `passwd` cannot change it.";
+      description = "Login password hash from `mkpasswd`. Prefer `hashedPasswordFile` (with sops-nix) so hashes are not stored in git or /nix/store.";
+    };
+
+    hashedPasswordFile = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+      description = "Path to a file containing the login password hash (for example `config.sops.secrets.mercury_password.path`). When set, overrides `hashedPassword`.";
     };
 
     extraGroups = lib.mkOption {
@@ -40,22 +46,35 @@ in {
   };
 
   config = {
+    assertions = [
+      {
+        assertion = cfg.hashedPassword != null || cfg.hashedPasswordFile != null;
+        message = "Set doom.user.hashedPasswordFile (preferred, via sops-nix) or doom.user.hashedPassword in hosts/<host>/configuration.nix.";
+      }
+    ];
+
     # Accounts and passwords come only from this configuration.
     users.mutableUsers = false;
 
     programs.zsh.enable = true;
 
-    users.users.${cfg.name} = {
-      isNormalUser = true;
-      uid = 1000; # doom-install relies on this to hand over ~/DoomFramework
-      description = cfg.fullName;
-      extraGroups =
-        ["wheel" "networkmanager" "video" "render"]
-        ++ lib.optional config.doom.virtualization.containers.docker.enable "docker"
-        ++ lib.optional config.doom.virtualization.vms.libvirt.enable "libvirtd"
-        ++ cfg.extraGroups;
-      shell = pkgs.zsh;
-      inherit (cfg) hashedPassword;
-    };
+    users.users.${cfg.name} =
+      {
+        isNormalUser = true;
+        uid = 1000; # doom-install relies on this to hand over ~/DoomFramework
+        description = cfg.fullName;
+        extraGroups =
+          ["wheel" "networkmanager" "video" "render"]
+          ++ lib.optional config.doom.virtualization.containers.docker.enable "docker"
+          ++ lib.optional config.doom.virtualization.vms.libvirt.enable "libvirtd"
+          ++ cfg.extraGroups;
+        shell = pkgs.zsh;
+      }
+      // lib.optionalAttrs (cfg.hashedPasswordFile == null && cfg.hashedPassword != null) {
+        inherit (cfg) hashedPassword;
+      }
+      // lib.optionalAttrs (cfg.hashedPasswordFile != null) {
+        inherit (cfg) hashedPasswordFile;
+      };
   };
 }

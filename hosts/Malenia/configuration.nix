@@ -8,6 +8,7 @@
 
   # The newest kernel, for new hardware.
   boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.kernelParams = ["usbcore.autosuspend=-1"];
 
   doom = {
     ###################################################################

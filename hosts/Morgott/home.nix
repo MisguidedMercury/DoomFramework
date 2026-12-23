@@ -6,6 +6,7 @@
       # AI
       ai = {
         agents = {
+          antigravity_cli.enable = false; # Antigravity CLI (`agy`)
           claude_code.enable = false; # Claude Code
         };
         infra = {

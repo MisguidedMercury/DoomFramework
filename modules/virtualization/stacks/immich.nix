@@ -17,7 +17,7 @@ in {
     sopsFile = lib.mkOption {
       type = lib.types.nullOr lib.types.path;
       default = null;
-      description = "SOPS file containing immich environment secrets.";
+      description = "SOPS dotenv file containing Immich environment secrets (KEY=VALUE lines).";
     };
 
     port = lib.mkOption {
@@ -45,7 +45,7 @@ in {
 
     sops.secrets.immich = lib.mkIf (cfg.sopsFile != null) {
       sopsFile = cfg.sopsFile;
-      format = "yaml";
+      format = "dotenv";
     };
 
     systemd.tmpfiles.rules = [
@@ -68,12 +68,10 @@ in {
         serviceConfig = {
           Restart = lib.mkOverride 90 "always";
         };
-        after =
-          lib.optionals (cfg.sopsFile != null) ["sops-nix.service"]
-          ++ [
-            "podman-network-immich_default.service"
-            "podman-volume-immich_model-cache.service"
-          ];
+        after = [
+          "podman-network-immich_default.service"
+          "podman-volume-immich_model-cache.service"
+        ];
         requires = [
           "podman-network-immich_default.service"
           "podman-volume-immich_model-cache.service"
@@ -94,11 +92,9 @@ in {
         serviceConfig = {
           Restart = lib.mkOverride 90 "always";
         };
-        after =
-          lib.optionals (cfg.sopsFile != null) ["sops-nix.service"]
-          ++ [
-            "podman-network-immich_default.service"
-          ];
+        after = [
+          "podman-network-immich_default.service"
+        ];
         requires = [
           "podman-network-immich_default.service"
         ];
@@ -117,11 +113,9 @@ in {
         serviceConfig = {
           Restart = lib.mkOverride 90 "always";
         };
-        after =
-          lib.optionals (cfg.sopsFile != null) ["sops-nix.service"]
-          ++ [
-            "podman-network-immich_default.service"
-          ];
+        after = [
+          "podman-network-immich_default.service"
+        ];
         requires = [
           "podman-network-immich_default.service"
         ];
@@ -140,11 +134,9 @@ in {
         serviceConfig = {
           Restart = lib.mkOverride 90 "always";
         };
-        after =
-          lib.optionals (cfg.sopsFile != null) ["sops-nix.service"]
-          ++ [
-            "podman-network-immich_default.service"
-          ];
+        after = [
+          "podman-network-immich_default.service"
+        ];
         requires = [
           "podman-network-immich_default.service"
         ];
@@ -246,10 +238,9 @@ in {
           "DB_USERNAME" = dbUsername;
           "DB_DATABASE_NAME" = dbDatabaseName;
         };
-        volumes = ["immich-model-cache:/cache:rw"];
+        volumes = ["immich_model-cache:/cache:rw"];
         log-driver = "journald";
         extraOptions = [
-          "--restart=unless-stopped"
           "--health-cmd=none"
           "--health-interval=30s"
           "--health-timeout=5s"
@@ -264,20 +255,11 @@ in {
         image = "docker.io/valkey/valkey:9@sha256:3b55fbaa0cd93cf0d9d961f405e4dfcc70efe325e2d84da207a0a8e6d8fde4f9";
         autoStart = true;
         autoRemoveOnStop = false;
-        environmentFiles = lib.optionals (cfg.sopsFile != null) [
-          config.sops.secrets.immich.path
-        ];
         environment = {
-          "UPLOAD_LOCATION" = uploadLocation;
-          "DB_DATA_LOCATION" = dbDataLocation;
           "TZ" = tz;
-          "IMMICH_VERSION" = immichVersion;
-          "DB_USERNAME" = dbUsername;
-          "DB_DATABASE_NAME" = dbDatabaseName;
         };
         log-driver = "journald";
         extraOptions = [
-          "--restart=unless-stopped"
           "--health-cmd=redis-cli ping || exit 1"
           "--health-interval=30s"
           "--health-timeout=5s"
@@ -296,12 +278,7 @@ in {
           config.sops.secrets.immich.path
         ];
         environment = {
-          "UPLOAD_LOCATION" = uploadLocation;
-          "DB_DATA_LOCATION" = dbDataLocation;
           "TZ" = tz;
-          "IMMICH_VERSION" = immichVersion;
-          "DB_USERNAME" = dbUsername;
-          "DB_DATABASE_NAME" = dbDatabaseName;
           "POSTGRES_USER" = dbUsername;
           "POSTGRES_DB" = dbDatabaseName;
           "POSTGRES_INITDB_ARGS" = "--data-checksums";
@@ -312,7 +289,7 @@ in {
         log-driver = "journald";
         extraOptions = [
           "--shm-size=128mb"
-          "--health-cmd=none"
+          "--health-cmd=pg_isready -U ${dbUsername} -d ${dbDatabaseName} || exit 1"
           "--health-interval=30s"
           "--health-start-period=5s"
           "--health-retries=3"

@@ -43,7 +43,8 @@
     hardware = {
       graphics.nvidia = {
         enable = true;
-        open = false; # right for the RTX 3050 Ti
+        open = true; # Ampere (RTX 3050 Ti) supports open kernel modules; tracks newer kernels better
+        powerManagement = true;
         # The Intel chip runs the desktop. `nvidia-offload <program>` uses the NVIDIA chip.
         # Check both addresses with `lspci` (see docs/install.md).
         laptop = {

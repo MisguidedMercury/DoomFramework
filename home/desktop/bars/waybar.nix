@@ -197,7 +197,10 @@
     "$HOME/.config/hypr/UserScripts/Weather.py" = "${weather}";
     "~/.local/bin/weather" = "${weather}";
   };
-  fixCommands = builtins.replaceStrings (lib.attrNames commands) (lib.attrValues commands);
+  fixCommands = let
+    keys = lib.sort (a: b: lib.stringLength a > lib.stringLength b) (lib.attrNames commands);
+  in
+    builtins.replaceStrings keys (map (k: commands.${k}) keys);
 
   fixCss = wm:
     builtins.replaceStrings

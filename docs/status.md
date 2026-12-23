@@ -22,12 +22,14 @@ Written on 2026-12-23, after the first version. Delete lines when they are done.
 ## Not tested
 
 - Real hardware, including graphics drivers, sound, Bluetooth and sleep.
-- NVIDIA's driver, Steam, Discord, Claude Code, Speedtest and unrar. They could not be downloaded in the test environment. Their settings were checked.
+- NVIDIA's driver (`open = true` on Radahn), Steam, Discord, Antigravity CLI (`agy`), Speedtest and unrar. They could not be downloaded in the test environment. Their settings were checked.
 - The workspace overview in Hyprland (Super+Tab). It did not show up in the slow test machine.
 - From the manual: Paperless, Tailscale's sign-in, downloading containers, and running the small virtual machine. Their settings were checked.
 
 ## Good to know
 
+- Malenia's TPM unlock uses PCR 7+15, but Secure Boot is off in `docs/install.md`. Without Secure Boot (e.g. Lanzaboote), TPM auto-unlock is a convenience feature rather than protection against booting an unsigned USB/kernel.
+- `flake.nix` now deduplicates `nixpkgs` and `home-manager` via `follows` and builds hosts under `checks.x86_64-linux`. Run `nix flake lock`, `nix fmt .`, `nix flake check`, and `nix build .#options && cat result > docs/options.md` on a Nix machine.
 - i3 runs on X11, so it has its own bar. Noctalia needs Wayland.
 - Zotero is off and can't be turned on for now: NixOS blocks it because of an outdated Firefox inside.
 - The weather on Waybar finds your place through your internet address. The manual, chapter 5, shows how to set it yourself.

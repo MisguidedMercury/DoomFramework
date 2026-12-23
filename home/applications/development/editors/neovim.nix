@@ -173,8 +173,8 @@ in {
         luasnip.enable = true;
         friendly-snippets.enable = true;
 
-        # Signature help while typing function params
-        lsp-signature.enable = true;
+        # Signature help is already provided by blink-cmp above
+        lsp-signature.enable = false;
 
         # LSP configuration
         lsp = {
@@ -281,13 +281,13 @@ in {
         {
           key = "<leader>dj";
           mode = ["n"];
-          action = "<cmd>lua vim.diagnostic.goto_next()<CR>";
+          action = "<cmd>lua vim.diagnostic.jump({ count = 1 })<CR>";
           options.desc = "Go to next diagnostic";
         }
         {
           key = "<leader>dk";
           mode = ["n"];
-          action = "<cmd>lua vim.diagnostic.goto_prev()<CR>";
+          action = "<cmd>lua vim.diagnostic.jump({ count = -1 })<CR>";
           options.desc = "Go to previous diagnostic";
         }
         {
@@ -464,9 +464,9 @@ in {
       '';
     };
 
-    home.activation.projectNvimHistory = ''
-      mkdir -p "$HOME/.local/share/nvim/project_nvim"
-      find "$HOME/.local/share/nvim/project_nvim" -type f -size 0 -delete 2>/dev/null || true
+    home.activation.projectNvimHistory = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      mkdir -p "${config.xdg.dataHome}/nvim/project_nvim"
+      find "${config.xdg.dataHome}/nvim/project_nvim" -type f -size 0 -delete 2>/dev/null || true
     '';
   };
 }
