@@ -58,10 +58,6 @@ doom.network.edge.caddy = {
   enable = true;
   configDir = null; # we describe the sites in Nix instead of in a Caddyfile
   extraConfig = ''
-    {
-      local_certs
-    }
-
     photos.home.arpa {
       reverse_proxy localhost:2283
     }
@@ -85,6 +81,7 @@ doom.network.edge.caddy = {
     }
   '';
 };
+services.caddy.globalConfig = "local_certs";
 ```
 
 Each block is a site: its name, and the port of the service behind it. For a new service, add a block. The services themselves come in the next two chapters.

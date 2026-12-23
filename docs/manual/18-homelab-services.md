@@ -25,7 +25,7 @@ services.immich = {
 systemd.services.immich-server.unitConfig.RequiresMountsFor = "/tank/photos";
 ```
 
-The first deployment needs a folder that Immich may write to: `sudo chown immich:immich /tank/photos`. Then open `https://photos.home.arpa` and create your account. The first one becomes the administrator.
+The first deployment needs a folder that Immich may write to: `sudo chown immich:immich /tank/photos`. The first start takes some minutes, and until then Caddy answers with error 502. Then open `https://photos.home.arpa` and create your account. The first one becomes the administrator.
 
 ## Films and series: Jellyfin
 
@@ -114,7 +114,7 @@ services.paperless = {
 sops.secrets.paperless_password = {};
 ```
 
-Log in as `admin` with the password from your secrets. Paperless reads English. For more languages add, for example, `settings.PAPERLESS_OCR_LANGUAGE = "eng+spa";`. Then the program is built on your own machine, which can take an hour.
+Log in as `admin` with the password from your secrets. The first deployment may build Paperless on your own machine, which takes a while. Paperless reads English. For more languages add, for example, `settings.PAPERLESS_OCR_LANGUAGE = "eng+spa";`. That always means a longer build.
 
 ## More ideas
 

@@ -221,6 +221,7 @@ in {
           "docker0"
           "br-*"
           "podman*"
+          "ve-*"
         ];
       };
       systemd.services.NetworkManager-wait-online.enable = lib.mkDefault cfg.waitOnline;
@@ -264,6 +265,7 @@ in {
           "docker0"
           "br-*"
           "podman*"
+          "ve-*"
         ];
       };
 
@@ -292,7 +294,7 @@ in {
           # Container virtual interfaces (keep unmanaged by systemd-networkd)
           {
             "01-container-virtual-unmanaged" = {
-              matchConfig.Name = "veth* podman* docker0 br-*";
+              matchConfig.Name = "ve-* veth* podman* docker0 br-*";
               linkConfig.Unmanaged = "yes";
             };
           }

@@ -16,7 +16,7 @@ doom.system.storage.zfs.enable = true;
 doom.network.stack.networking.hostId = "8425e349";
 ```
 
-Deploy this and restart Morgott.
+Deploy this and restart Morgott. Until the pool exists, `systemctl --failed` may show `zfs-import-tank`. That goes away after the next steps.
 
 > Leave Morgott on the normal kernel. Its configuration doesn't set `boot.kernelPackages`, and that is right: ZFS often doesn't support the newest kernel yet.
 

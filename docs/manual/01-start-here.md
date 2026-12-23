@@ -7,9 +7,9 @@ This book teaches you to do four things:
 1. Run and change the machines you have (chapters 2 to 6).
 2. Read and write the languages used in the folder (chapters 7 to 9).
 3. Grow it: new apps, new modules, new machines (chapters 10 to 12).
-4. Turn Morgott into a homelab you can rely on (chapters 13 to 18).
+4. Turn Morgott into a homelab you can rely on (chapters 13 to 21).
 
-You don't have to read it in order. If you only want to turn on an app, go to chapter 4. If something is broken, go to chapter 19.
+You don't have to read it in order. If you only want to turn on an app, go to chapter 4. If something is broken, go to chapter 22.
 
 ## The one idea behind NixOS
 
