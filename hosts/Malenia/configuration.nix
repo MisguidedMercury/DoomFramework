@@ -96,8 +96,12 @@
     # Virtual machines and containers
     ###################################################################
     virtualization = {
-      containers.docker.enable = false;
+      containers = {
+        oci.enable = true; # Podman engine for containerized services
+        docker.enable = false;
+      };
       vms.libvirt.enable = false;
+      stacks.music_assistant.enable = true; # web UI at http://localhost:8095
     };
   };
 

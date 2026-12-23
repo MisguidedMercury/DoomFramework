@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }: let
   cfg = config.doom.home.apps.ai.agents.antigravity;
@@ -18,6 +19,7 @@ in {
   config = lib.mkIf cfg.enable {
     programs.antigravity = {
       enable = true;
+      package = pkgs.antigravity-ide;
       profiles.default.enableMcpIntegration = lib.mkIf cfg.enableMcpIntegration true;
     };
   };

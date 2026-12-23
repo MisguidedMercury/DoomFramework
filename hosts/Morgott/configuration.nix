@@ -47,6 +47,7 @@
       stacks = {
         immich.enable = false; # photos
         jellyfin.enable = false; # films and series
+        music_assistant.enable = false; # music streaming server (Apple Music, etc.)
         pgadmin.enable = false; # database interface
       };
     };
