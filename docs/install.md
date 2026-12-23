@@ -10,12 +10,8 @@ This **erases the disk you choose**. Copy everything you want to keep to another
 
 ## 2. Get this folder
 
-The repository is private, so sign in to GitHub first:
-
 ```sh
-nix-shell -p gh git
-gh auth login
-gh repo clone MisguidedMercury/DoomFramework
+nix-shell -p git --run 'git clone https://github.com/MisguidedMercury/DoomFramework'
 cd DoomFramework
 ```
 

@@ -9,6 +9,16 @@ One NixOS configuration for all my machines.
 | Morgott | Server (no hardware yet, so a placeholder) | none |
 | Godrick, Mohg | Reserved, see the README in their folders | |
 
+## Install
+
+From the NixOS installer USB (replace `Radahn` with `Malenia` or `Morgott`). This **erases the disk you choose** after asking you to confirm the host name:
+
+```sh
+nix-shell -p git --run 'git clone https://github.com/MisguidedMercury/DoomFramework && cd DoomFramework && sudo nix --extra-experimental-features "nix-command flakes" run path:.#doom-install -- Radahn'
+```
+
+See [docs/status.md](docs/status.md) and [docs/install.md](docs/install.md) for firmware settings and post-install steps.
+
 ## Change something
 
 1. Open `hosts/<host>/home.nix` for apps and the look, or `hosts/<host>/configuration.nix` for the system.
