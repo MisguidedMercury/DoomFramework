@@ -172,6 +172,7 @@
           ;;
         logout)
           systemctl --user stop doom-session.target
+          rm -f "''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/doom/wm"
           case "$wm" in
             hyprland) hyprctl dispatch 'hl.dsp.exit()' ;;
             niri) niri msg action quit --skip-confirmation ;;

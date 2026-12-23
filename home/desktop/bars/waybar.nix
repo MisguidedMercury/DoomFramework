@@ -21,7 +21,11 @@
     })
     .programs
     .waybar;
-  bars = lib.toList style.settings;
+  # A style holds a list of bars, or a set of bars with names.
+  bars =
+    if builtins.isList style.settings
+    then style.settings
+    else lib.attrValues style.settings;
 
   # What each window manager calls the workspace and window title modules.
   modules = {
@@ -117,7 +121,10 @@
 
   adaptBar = wm: bar: let
     lists = ["modules-left" "modules-center" "modules-right"];
-    drop = name: wm != "hyprland" && lib.elem name ["hyprland/language" "hyprland/submap"];
+    drop = name:
+      name
+      == "custom/qs_vid_wallpapers_apply" # the same as the wallpaper button
+      || wm != "hyprland" && lib.elem name ["hyprland/language" "hyprland/submap"];
     renamed =
       lib.mapAttrs' (name: value: let
         kind = lib.head (lib.splitString "#" name);
@@ -125,6 +132,8 @@
         lib.nameValuePair (rename wm name) (
           if lib.elem name lists
           then map (rename wm) (lib.filter (m: !(drop m)) value)
+          else if lib.hasPrefix "group/" name
+          then value // {modules = map (rename wm) (lib.filter (m: !(drop m)) (value.modules or []));}
           else if kind == "hyprland/workspaces"
           then settingsFor wm value
           else if wm == "qtile" && kind == "hyprland/window"
@@ -228,10 +237,10 @@
     text = ''
       while :; do
         groups="$(qtile cmd-obj -o root -f get_groups 2>/dev/null | ${pkgs.python3}/bin/python3 -c '
-      import ast, json, sys
+      import json, sys
       try:
-          groups = ast.literal_eval(sys.stdin.read())
-      except (SyntaxError, ValueError):
+          groups = json.load(sys.stdin)
+      except ValueError:
           groups = {}
       out = []
       for name, group in groups.items():
@@ -240,9 +249,9 @@
           if group.get("screen") is not None:
               out.append(f"<span color=\"${c.base0D}\"><b>{name}</b></span>")
           elif group.get("windows"):
-              out.append(name)
+              out.append(f"<span color=\"${c.base05}\">{name}</span>")
           else:
-              out.append(f"<span alpha=\"40%\">{name}</span>")
+              out.append(f"<span color=\"${c.base04}\" alpha=\"60%\">{name}</span>")
       print(json.dumps({"text": "  ".join(out), "tooltip": "Scroll to change group"}))
       ')"
         if [ "$groups" != "''${last:-}" ]; then
@@ -317,7 +326,9 @@ in {
 
     systemd.user.services = {
       waybar = service "Waybar" startBar;
-      doom-notifications = service "Notification center" "${pkgs.swaynotificationcenter}/bin/swaync -c ${config.xdg.configHome}/doom/swaync/config.json -s ${config.xdg.configHome}/doom/swaync/style.css";
+      # Same name as the service in the package, so that this one replaces it. Otherwise
+      # an early notification could start swaync next to Noctalia.
+      swaync = service "Notification center" "${pkgs.swaynotificationcenter}/bin/swaync -c ${config.xdg.configHome}/doom/swaync/config.json -s ${config.xdg.configHome}/doom/swaync/style.css";
       doom-wallpaper = lib.recursiveUpdate (service "Wallpaper" "${pkgs.awww}/bin/awww-daemon") {
         Service.ExecStartPost = "${config.home.profileDirectory}/bin/doom-wallpaper restore";
       };

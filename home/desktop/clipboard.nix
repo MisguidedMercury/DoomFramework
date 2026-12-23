@@ -9,14 +9,14 @@
 
   watch = pkgs.writeShellApplication {
     name = "doom-clipboard-watch";
-    runtimeInputs = with pkgs; [cliphist clipnotify wl-clipboard xclip];
+    runtimeInputs = with pkgs; [cliphist clipnotify findutils wl-clipboard xclip];
     text = ''
       # Wayland: two watchers, one for text and one for pictures.
       if [ -n "''${WAYLAND_DISPLAY:-}" ]; then
         wl-paste --type text --watch cliphist store &
         wl-paste --type image --watch cliphist store &
         wait -n || true
-        kill "$(jobs -p)" 2>/dev/null || true
+        jobs -p | xargs -r kill 2>/dev/null || true
       fi
 
       # X11 desktops, and Wayland desktops that do not let programs watch the clipboard (GNOME).

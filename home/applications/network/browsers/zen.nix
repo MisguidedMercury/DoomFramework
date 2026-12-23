@@ -24,7 +24,9 @@ in {
   config = lib.mkIf cfg.enable {
     programs.zen-browser = {
       enable = true;
+      profiles.default = {}; # the theme needs a profile with a known name
     };
+    stylix.targets.zen-browser.profileNames = ["default"];
 
     doom.home.environment.xdg.defaultApplications =
       xdg.mkMimeDefaults "zen-twilight.desktop" ["browser"] cfg.defaultFor;

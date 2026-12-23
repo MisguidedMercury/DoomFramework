@@ -145,13 +145,13 @@ in {
         background: #${config.lib.stylix.colors.base00};
         color: #${config.lib.stylix.colors.base05};
         caret-color: #${config.lib.stylix.colors.base05};
-        border: 1px solid #${config.lib.stylix.colors.base09};
+        border: 1px solid #${config.lib.stylix.colors.base0D};
         border-radius: 5px
       }
       .inline-reply-button {
         margin-left: 4px;
         background: #${config.lib.stylix.colors.base00};
-        border: 1px solid #${config.lib.stylix.colors.base09};
+        border: 1px solid #${config.lib.stylix.colors.base0D};
         border-radius: 5px;
         color: #${config.lib.stylix.colors.base05}
       }

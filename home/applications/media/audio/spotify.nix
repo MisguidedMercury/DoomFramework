@@ -35,8 +35,8 @@ in {
         pointer
       ];
 
-      theme = spicePkgs.themes.dribbblish;
-      colorScheme = "gruvbox-material-dark";
+      theme = lib.mkDefault spicePkgs.themes.dribbblish;
+      colorScheme = lib.mkDefault "gruvbox-material-dark";
     };
   };
 }

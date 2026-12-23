@@ -124,6 +124,11 @@
       doom-install = installer.doomInstall;
       doom-recover = installer.doomRecover;
       default = installer.doomInstall;
+
+      # The list of all options, for docs/options.md.
+      options = pkgs.callPackage ./packages/options.nix {
+        inherit (inputs.self.nixosConfigurations.Radahn) options;
+      };
     };
 
     apps.${system} = rec {

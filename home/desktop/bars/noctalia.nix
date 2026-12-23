@@ -24,6 +24,7 @@ in {
         lib.recursiveUpdate {
           shell = {
             clipboard_enabled = true;
+            setup_wizard_enabled = false; # its answers would replace the colors of the theme
             polkit_agent = false; # doom.security.auth.polkit does this
           };
           wallpaper = {

@@ -87,9 +87,9 @@ in {
 
       ${lib.concatMapStringsSep "\n" (n: "tag_rule=id:${toString n},layout_name:tile") tags}
 
-      window_rule=is_floating:1,appid:org.qt-project.qml
-      window_rule=is_floating:1,appid:org.pulseaudio.pavucontrol
-      window_rule=is_floating:1,appid:dev.noctalia.Noctalia
+      window_rule=is_floating:1,app_id:org.qt-project.qml
+      window_rule=is_floating:1,app_id:org.pulseaudio.pavucontrol
+      window_rule=is_floating:1,app_id:dev.noctalia.Noctalia
 
       ${lib.concatMapStringsSep "\n" (k: "bind=${mods k.mods},${k.key},spawn_shell,${k.command}") cfg.keybinds}
       ${lib.concatMapStringsSep "\n" (k: "bind=${mods k.mods},${k.key},${k.action}") own}

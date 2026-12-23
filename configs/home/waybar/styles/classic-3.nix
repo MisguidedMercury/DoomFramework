@@ -288,8 +288,7 @@ in
                 padding: 0px 5px 0px 5px;
                 border-radius: 16px 16px 16px 16px;
               }
-
-            } ''
+        ''
       ];
     };
   }

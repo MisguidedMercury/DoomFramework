@@ -131,7 +131,7 @@
           mermaid.enable = false; # diagrams from text
           pandoc.enable = false; # document converter
           stirling.enable = false; # PDF tools
-          zotero.enable = false; # references
+          zotero.enable = false; # references (blocked by NixOS while Zotero uses an outdated Firefox)
         };
       };
 

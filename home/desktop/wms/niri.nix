@@ -87,6 +87,7 @@ in {
       window-rule {
         geometry-corner-radius 10
         clip-to-geometry true
+        draw-border-with-background false
       }
       window-rule {
         match app-id="^org\\.qt-project\\.qml$"

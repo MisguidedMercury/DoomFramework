@@ -19,7 +19,9 @@ in {
   config = lib.mkIf cfg.enable {
     programs.firefox = {
       enable = true;
+      profiles.default = {}; # the theme needs a profile with a known name
     };
+    stylix.targets.firefox.profileNames = ["default"];
 
     doom.home.environment.xdg.defaultApplications =
       xdg.mkMimeDefaults "firefox.desktop" ["browser"] cfg.defaultFor;

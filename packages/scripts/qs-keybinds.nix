@@ -114,8 +114,6 @@ pkgs.writeShellScriptBin "qs-keybinds" ''
     property string searchQuery: ""
     property string selectedMode: "MODE_PLACEHOLDER"
     property string selectedCategory: "all"
-    property string selectedSubMode: "all"  // For app-specific sub-categories
-    property bool modeAvailable: MODE_AVAILABLE_PLACEHOLDER
 
     // Load keybinds data at runtime
     property var keybindsData: []
@@ -158,55 +156,6 @@ pkgs.writeShellScriptBin "qs-keybinds" ''
       xhr.send();
     }
 
-    // Load keybinds data with specific submode (for app-specific views)
-    function loadKeybindsDataWithSubMode(submode) {
-      console.log("Loading submode:", submode);
-
-      // Determine which JSON file to load based on submode
-      var fileName = "keybinds.json";
-      if (submode === "summary") fileName = "summary.json";
-      else if (submode === "keybinds") fileName = "keybinds.json";
-      else if (submode === "colors") fileName = "colors.json";
-
-      var filePath = jsonDataFile.replace("keybinds.json", fileName);
-
-      const xhr = new XMLHttpRequest();
-      xhr.onreadystatechange = function() {
-        if (xhr.readyState === XMLHttpRequest.DONE) {
-          if (xhr.status === 200 || xhr.status === 0) { // 0 for local files
-            try {
-              let result = JSON.parse(xhr.responseText);
-              // Normalize summary/colors data into { keybind, description, category }
-              if (Array.isArray(result) && result.length > 0 && result[0].setting !== undefined) {
-                result = result.map(function(it) {
-                  return {
-                    keybind: it.setting,
-                    description: it.value,
-                    category: it.category || "general"
-                  };
-                });
-              }
-              win.keybindsData = result;
-              win.selectedSubMode = submode;
-              win.populateModel(result);
-              if (perfEnabled) console.log("[perf] submode_data_loaded count=" + result.length + " submode=" + submode);
-            } catch (e) {
-              console.error("Failed to parse submode JSON:", e);
-              win.keybindsData = [];
-              win.populateModel([]);
-            }
-          } else {
-            console.error("Failed to load submode data, status:", xhr.status);
-            win.keybindsData = [];
-            win.populateModel([]);
-          }
-        }
-      };
-
-      xhr.open("GET", "file://" + filePath);
-      xhr.send();
-    }
-
     // Filter keybinds based on search query and category
     function filterKeybinds(q, category) {
       let filtered = keybindsData;
@@ -231,12 +180,6 @@ pkgs.writeShellScriptBin "qs-keybinds" ''
 
     // Get unique categories from current keybinds data
     function getCategories() {
-      // For Kitty, WezTerm, Ghostty, and Yazi modes, show app-specific sub-modes instead of regular categories
-      if (selectedMode === "kitty" || selectedMode === "wezterm" || selectedMode === "ghostty" || selectedMode === "yazi") {
-        return ["all", "summary", "keybinds", "colors"];
-      }
-
-      // For other modes, extract categories from data
       const cats = new Set(["all"]);
       keybindsData.forEach(it => {
         if (it.category) cats.add(it.category);
@@ -418,7 +361,6 @@ pkgs.writeShellScriptBin "qs-keybinds" ''
 
         }
 
-        // Conditional content based on mode
         Item {
           width: parent.width
           height: parent.height - headerSection.height - 12  // Account for dynamic header height and spacing
@@ -427,23 +369,6 @@ pkgs.writeShellScriptBin "qs-keybinds" ''
           Column {
             anchors.fill: parent
             spacing: 12
-
-            // Unavailable mode notice
-            Rectangle {
-              visible: !win.modeAvailable
-              width: parent.width
-              height: 28
-              radius: 6
-              color: "#55333333"
-              border.width: 1
-              border.color: "#88444444"
-              Text {
-                text: "This mode isn't available on this host."
-                anchors.centerIn: parent
-                color: "#ffdddd"
-                font.pixelSize: 12
-              }
-            }
 
             // Category filter buttons
             Flow {
@@ -473,13 +398,7 @@ pkgs.writeShellScriptBin "qs-keybinds" ''
                   onClicked: {
                     win.selectedCategory = modelData;
 
-                    // For Kitty, WezTerm, Ghostty, and Yazi modes, reload data with submode instead of just filtering
-                    if ((win.selectedMode === "kitty" || win.selectedMode === "wezterm" || win.selectedMode === "ghostty" || win.selectedMode === "yazi") && modelData !== "all") {
-                      win.selectedSubMode = modelData;
-                      win.loadKeybindsDataWithSubMode(modelData);
-                    } else {
-                      win.populateModel(win.filterKeybinds(win.searchQuery, modelData));
-                    }
+                    win.populateModel(win.filterKeybinds(win.searchQuery, modelData));
                   }
                 }
               }
@@ -589,65 +508,13 @@ pkgs.writeShellScriptBin "qs-keybinds" ''
 
     function getCategoryColor(category) {
       switch (category.toLowerCase()) {
-        // Emacs categories
-        case "files": return "#4CAF50";
-        case "project": return "#2196F3";
-        case "buffers": return "#FF9800";
-        case "windows": return "#9C27B0";
-        case "search": return "#F44336";
-        case "git": return "#795548";
-        case "help": return "#607D8B";
-        case "code": return "#E91E63";
-        case "quit": return "#FF5722";
-        case "toggle": return "#8BC34A";
-
-        // Hyprland categories
-        case "terminal": return "#4CAF50";
-        case "editor": return "#E91E63";
-        case "launcher": return "#FF9800";
-        case "browser": return "#2196F3";
-        case "app": return "#9C27B0";
-        case "screenshot": return "#FF5722";
-        case "wallpaper": return "#795548";
-        case "media": return "#607D8B";
-        case "window": return "#FFC107";
-        case "workspace": return "#00BCD4";
-        case "hyprland": return "#CDDC39";
-        case "sway": return "#80CBC4";
-        case "mouse": return "#4DB6AC";
-
-        // Kitty color categories
-        case "basic": return "#9E9E9E";
-        case "tabs": return "#673AB7";
-        case "cursor": return "#FF5722";
-        case "selection": return "#2196F3";
-        case "borders": return "#795548";
-        case "marks": return "#E91E63";
-        case "urls": return "#009688";
-        case "black": return "#424242";
-        case "red": return "#F44336";
-        case "green": return "#4CAF50";
-        case "yellow": return "#FFEB3B";
-        case "blue": return "#2196F3";
-        case "magenta": return "#E91E63";
-        case "cyan": return "#00BCD4";
-        case "white": return "#FAFAFA";
-        case "terminal-colors": return "#607D8B";
-
-        // Yazi categories
-        case "manager": return "#4CAF50";
-        case "completion": return "#2196F3";
-        case "dialogs": return "#FF9800";
-        case "input": return "#9C27B0";
-        case "file-management": return "#607D8B";
-        case "theme": return "#E91E63";
-        case "keymaps": return "#795548";
-        case "status": return "#00BCD4";
-        case "filetype": return "#8BC34A";
-        case "mode": return "#FFC107";
-        case "confirm": return "#FF5722";
-        case "help": return "#9E9E9E";
-
+        case "apps": return "#4CAF50";
+        case "menus": return "#00BCD4";
+        case "screenshots": return "#FFC107";
+        case "media": return "#E91E63";
+        case "windows": return "#2196F3";
+        case "workspaces": return "#9C27B0";
+        case "session": return "#FF5722";
         default: return "#757575";
       }
     }
@@ -692,10 +559,7 @@ pkgs.writeShellScriptBin "qs-keybinds" ''
     ${pkgs.gnused}/bin/sed -i "s/AUTO_QUIT_BOOL_PLACEHOLDER/$AUTO_QUIT_BOOL/g" "$qml"
     ${pkgs.gnused}/bin/sed -i "s/MODE_PLACEHOLDER/$MODE/g" "$qml"
     ${pkgs.gnused}/bin/sed -i "s|JSON_FILE_PLACEHOLDER|$json|g" "$qml"
-    ${pkgs.gnused}/bin/sed -i "s/MODE_AVAILABLE_PLACEHOLDER/$(emit_bool \"$MODE_AVAILABLE\")/g" "$qml"
 
-
-    # Prepare QML runtime environment (Qt6)
 
     # Prepare QML runtime environment (Qt6)
     export QT_QPA_PLATFORM="wayland;xcb"
