@@ -1,9 +1,27 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }: let
   cfg = config.doom.home.apps.system.shell.fastfetch;
+
+  osAgeScript = pkgs.writeShellScript "fastfetch-os-age" ''
+    birth=$(${pkgs.coreutils}/bin/stat -c %W / 2>/dev/null || echo 0)
+    if [ "''${birth:-0}" -le 0 ] 2>/dev/null; then
+      birth=$(${pkgs.coreutils}/bin/stat -c %Y /nix/var/nix/profiles/system-1-link 2>/dev/null || echo 0)
+    fi
+    if [ "''${birth:-0}" -gt 0 ] 2>/dev/null; then
+      days=$(( ($(${pkgs.coreutils}/bin/date +%s) - birth) / 86400 ))
+      if [ "$days" -eq 1 ]; then
+        echo "1 day"
+      else
+        echo "$days days"
+      fi
+    else
+      echo "unknown"
+    fi
+  '';
 in {
   options.doom.home.apps.system.shell.fastfetch.enable = lib.mkEnableOption "Fastfetch, a summary of the machine";
 
@@ -132,6 +150,11 @@ in {
           {
             type = "uptime";
             key = "   Uptime   ";
+          }
+          {
+            type = "command";
+            key = "   OS Age   ";
+            text = "${osAgeScript}";
           }
         ];
       };

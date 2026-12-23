@@ -89,7 +89,7 @@
     execOnce = ["doom-session hyprland"];
     bindd = shared ++ map (k: "${mods k.mods}, ${k.key}, ${k.description}, ${k.action}") own;
     bindm = ["SUPER, mouse:272, movewindow" "SUPER, mouse:273, resizewindow"];
-    monitorLines = [",preferred,auto,auto"] ++ hypr.monitors;
+    monitorLines = [",preferred,auto,0.8"] ++ hypr.monitors;
     animation = {
       enabled = animation.enabled or true;
       bezier = animation.bezier or [];

@@ -27,6 +27,12 @@ in {
     programs.zsh = {
       enable = true;
 
+      # Home Manager symlinks plugin dirs (mode 0777) into the read-only Nix store,
+      # which triggers oh-my-zsh's compaudit warning on every shell start.
+      envExtra = ''
+        export ZSH_DISABLE_COMPFIX="true"
+      '';
+
       initContent = ''
         ${lib.optionalString cfg.autostartFastfetch ''
           [[ -o interactive ]] && ${pkgs.fastfetch}/bin/fastfetch
