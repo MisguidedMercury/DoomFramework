@@ -29,7 +29,7 @@ A new file is invisible to Nix until you run `git add` on it.
 | `configs/` | Dotfiles: Waybar styles, Hyprland animations, Qtile, cheatsheets |
 | `packages/` | Own scripts and the generator of the options list |
 | `installer/` | `doom-install` and `doom-recover` |
-| `docs/` | [Install](docs/install.md), [secrets](docs/secrets.md), [all options](docs/options.md), [the manual](docs/manual), which `nix build .#manual` turns into an e-book |
+| `docs/` | [Before you install](docs/status.md), [install](docs/install.md), [secrets](docs/secrets.md), [all options](docs/options.md), [the manual](docs/manual), which `nix build .#manual` turns into an e-book |
 
 ## Window managers
 
