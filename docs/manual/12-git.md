@@ -46,8 +46,8 @@ git branch -D try-niri       # or throw it away
 | See old versions of a file | `git log -p <file>` |
 | Look at the whole folder as it was | `git switch --detach <commit>`, then `git switch main` |
 
-## Keep the repository private
+## Public repository notes
 
-It holds your name, your email address and the hash of your password. A hash can be guessed when the password is short.
+This repository is public. It currently holds your name, your email address and the hash of your password. A hash can be guessed when the password is short, so move the password hash to sops (chapter 15) and rotate it.
 
-Parts of DoomFramework came from other projects under the MIT license. That license asks you to keep their copyright notices in copies you share. The notices were taken out, so put them back before you make the repository public or give it to someone.
+Parts of DoomFramework came from other projects under the MIT license. That license asks you to keep their copyright notices in copies you share. The notices were taken out, so restore them if you redistribute or keep this repository public.

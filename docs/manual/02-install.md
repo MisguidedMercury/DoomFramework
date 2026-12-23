@@ -22,12 +22,10 @@ Your old user was called `vesper` and the new one is `mercury`. The install does
 
 ## Get DoomFramework
 
-The repository is private, so the installer has to sign in to GitHub. In a terminal:
+In a terminal:
 
 ```sh
-nix-shell -p gh git
-gh auth login
-gh repo clone MisguidedMercury/DoomFramework
+nix-shell -p git --run 'git clone https://github.com/MisguidedMercury/DoomFramework'
 cd DoomFramework
 ```
 
