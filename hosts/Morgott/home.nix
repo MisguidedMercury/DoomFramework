@@ -6,6 +6,7 @@
       # AI
       ai = {
         agents = {
+          antigravity.enable = false; # Antigravity desktop IDE
           antigravity_cli.enable = false; # Antigravity CLI (`agy`)
           claude_code.enable = false; # Claude Code
         };
@@ -24,6 +25,7 @@
           bash.enable = false; # language tools
           cpp.enable = false; # language tools
           go.enable = false; # language tools
+          hyprlang.enable = false; # Hyprland config LSP (hyprls)
           java.enable = false; # language tools
           js.enable = false; # language tools for JavaScript and TypeScript
           latex.enable = false; # language tools

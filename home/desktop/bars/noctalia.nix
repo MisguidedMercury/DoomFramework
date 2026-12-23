@@ -27,8 +27,8 @@ in {
             setup_wizard_enabled = false; # its answers would replace the colors of the theme
             polkit_agent = false; # doom.security.auth.polkit does this
           };
-          accessibility.ui_scale = 0.8;
-          bar.default.scale = 0.8;
+          accessibility.ui_scale = 1.0;
+          bar.default.scale = 1.0;
           wallpaper = {
             directory = "${config.home.homeDirectory}/Pictures/Wallpapers";
             default.path = "${cfg.theme.wallpaper}";

@@ -44,6 +44,7 @@
       # AI
       ai = {
         agents = {
+          antigravity.enable = true; # Antigravity desktop IDE
           antigravity_cli.enable = true; # Antigravity CLI (`agy`)
           claude_code.enable = false; # Claude Code
         };
@@ -56,20 +57,21 @@
       development = {
         editors = {
           neovim.enable = false; # Neovim, set up with plugins
-          zed.enable = false; # Zed editor
+          zed.enable = true; # Zed editor
         };
         langs = {
-          bash.enable = false; # language tools
+          bash.enable = true; # language tools (River shell config)
           cpp.enable = false; # language tools
           go.enable = false; # language tools
+          hyprlang.enable = true; # Hyprland config LSP (hyprls)
           java.enable = false; # language tools
           js.enable = false; # language tools for JavaScript and TypeScript
           latex.enable = false; # language tools
-          lua.enable = false; # language tools
+          lua.enable = true; # language tools (Hyprland Lua config)
           markdown.enable = false; # language tools
           nginx.enable = false; # language tools
           nix.enable = true; # language tools for editing this configuration
-          python.enable = false; # language tools
+          python.enable = true; # language tools (Qtile config, ty LSP + ruff)
           rust.enable = true; # rustup and GCC (run `rustup default stable` once)
           swift.enable = true; # Swift compiler and language server
           toml.enable = false; # language tools
