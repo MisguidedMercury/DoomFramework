@@ -5,6 +5,21 @@
   ...
 }: let
   cfg = config.doom.home.apps.system.shell.tmux;
+
+  newSessionPopup = pkgs.writeShellScript "tmux-new-session" ''
+    read -r -p "Session name: " name
+    if [ -n "$name" ]; then
+      ${pkgs.tmux}/bin/tmux new-session -d -s "$name" && ${pkgs.tmux}/bin/tmux switch-client -t "$name"
+    fi
+  '';
+
+  switchSessionPopup = pkgs.writeShellScript "tmux-switch-session" ''
+    cur=$(${pkgs.tmux}/bin/tmux display-message -p "#S")
+    target=$(${pkgs.tmux}/bin/tmux list-sessions -F "#S" | ${pkgs.gnugrep}/bin/grep -Fxv "$cur" | ${pkgs.fzf}/bin/fzf --reverse || true)
+    if [ -n "$target" ]; then
+      ${pkgs.tmux}/bin/tmux switch-client -t "$target"
+    fi
+  '';
 in {
   options.doom.home.apps.system.shell.tmux.enable = lib.mkEnableOption "Tmux terminal multiplexer";
 
@@ -107,8 +122,8 @@ in {
           -h 80% \
           -E "lazygit"
 
-        bind C-n display-popup -E 'bash -c '\''read -r -p "Session name: " name; [ -n "$name" ] && tmux new-session -d -s "$name" && tmux switch-client -t "$name"'\'''
-        bind C-j display-popup -E 'bash -c '\''cur=$(tmux display-message -p "#S"); tmux list-sessions -F "#S" | grep -Fxv "$cur" | fzf --reverse | xargs -r tmux switch-client -t'\'''
+        bind C-n display-popup -E "${newSessionPopup}"
+        bind C-j display-popup -E "${switchSessionPopup}"
 
         bind C-r display-popup \
           -d "#{pane_current_path}" \
