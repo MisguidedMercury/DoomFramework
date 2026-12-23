@@ -56,6 +56,8 @@ These go in `hosts/<host>/configuration.nix`.
 | `doom.desktop.wms.niri.enable` | Turn on Niri scrollable-tiling Wayland compositor. | `false` |
 | `doom.desktop.wms.niri.xwayland.enable` | Install xwayland-satellite for X11 application support under Niri. | `true` |
 | `doom.desktop.wms.qtile.enable` | Turn on Qtile, a tiling window manager in Python, on Wayland. | `false` |
+| `doom.desktop.wms.qtile.extraPackages` | Python packages that config.py can import. | `p: []` |
+| `doom.desktop.wms.qtile.package` | The qtile package to use. | `pkgs.python3.pkgs.qtile` |
 | `doom.desktop.wms.river.enable` | Turn on River dynamic tiling Wayland compositor. | `false` |
 | `doom.desktop.wms.sway.enable` | Turn on Sway tiling Wayland compositor. | `false` |
 
@@ -152,7 +154,7 @@ These go in `hosts/<host>/configuration.nix`.
 | `doom.network.stack.networking.hostname` |  | `"nixos"` |
 | `doom.network.stack.networking.hosts` | Extra hosts entries to add to /etc/hosts. | `{ }` |
 | `doom.network.stack.networking.ipv6` | Use IPv6. | `true` |
-| `doom.network.stack.networking.panicMode` | Turn on Deprecated: Use doom.network.stack.firewall.panicMode instead.. | `false` |
+| `doom.network.stack.networking.panicMode` | Turn on panic mode (old name of doom.network.stack.firewall.panicMode). | `false` |
 | `doom.network.stack.networking.staticIp.address` |  | `null` |
 | `doom.network.stack.networking.staticIp.bridge` |  | `null` |
 | `doom.network.stack.networking.staticIp.extraBridgeInterfaces` |  | `[ ]` |
@@ -232,7 +234,7 @@ These go in `hosts/<host>/configuration.nix`.
 | `doom.system.runtime.auto_upgrade.allowReboot` | Restart by itself when the new system has a new kernel. | `false` |
 | `doom.system.runtime.auto_upgrade.enable` | Turn on nightly rebuilds from the flake in `flake`. | `false` |
 | `doom.system.runtime.auto_upgrade.flake` | Where the nightly rebuild finds the configuration. | `"path:/home/mercury/DoomFramework"` |
-| `doom.system.runtime.environment.configsPath` | Global filesystem base path or flake directory path for OS/system daemon configs. Set to `null` by default. Fleets can point this to their system config directory (e.g. `configs/system`) so system services can auto-discover their modular config directories. | `null` |
+| `doom.system.runtime.environment.configsPath` | Global filesystem base path or flake directory path for OS/system daemon configs. Set to `null` by default. Point this to your system config directory (e.g. `configs/system`) so system services can auto-discover their modular config directories. | `null` |
 | `doom.system.runtime.environment.mkSource` | Helper function to resolve system daemon config paths according to global `configsPath` and `mutable`. | `<function>` |
 | `doom.system.runtime.environment.mutable` | Whether system daemon configs should be mutable (live out-of-store symlinking) or immutable (pure in-store builds). Defaults to true if `configsPath` is a string path (filesystem), false if it is a Nix path (store). | `false` |
 | `doom.system.runtime.fhs.enable` | Turn on FHS. | `false` |

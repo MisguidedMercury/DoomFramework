@@ -11,7 +11,7 @@
       example = ../../../configs/system;
       description = ''
         Global filesystem base path or flake directory path for OS/system daemon configs.
-        Set to `null` by default. Fleets can point this to their system config directory
+        Set to `null` by default. Point this to your system config directory
         (e.g. `configs/system`) so system services can auto-discover their modular config directories.
       '';
     };

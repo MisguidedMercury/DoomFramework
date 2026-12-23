@@ -103,7 +103,7 @@ in {
       description = "Deprecated: Use doom.network.stack.firewall.extraUDPPortRanges instead.";
     };
 
-    panicMode = lib.mkEnableOption "Deprecated: Use doom.network.stack.firewall.panicMode instead.";
+    panicMode = lib.mkEnableOption "panic mode (old name of doom.network.stack.firewall.panicMode)";
 
     staticIp = {
       address = lib.mkOption {

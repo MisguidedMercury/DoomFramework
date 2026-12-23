@@ -1,0 +1,32 @@
+body { line-height: 1.5; }
+h1 { font-size: 1.7em; margin: 1em 0 0.8em; line-height: 1.2; }
+h2 { font-size: 1.3em; margin: 1.6em 0 0.5em; }
+h3 { font-size: 1.1em; margin: 1.3em 0 0.4em; }
+h1, h2, h3 { page-break-after: avoid; break-after: avoid; text-align: left; }
+p { margin: 0 0 0.8em; }
+li { margin-bottom: 0.25em; }
+
+code { font-family: monospace; font-size: 0.88em; }
+pre {
+  font-size: 0.85em;
+  line-height: 1.4;
+  padding: 0.7em 0.8em;
+  margin: 0 0 1em;
+  border: 1px solid #8a94b8;
+  border-radius: 4px;
+  /* Fixed colors, so that code stays readable in night mode. */
+  color: #1a1f3a;
+  background: #f4f6fb;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+pre code { font-size: 1em; }
+/* Bold and italic also work on black and white screens. */
+code span.kw, code span.cf { font-weight: bold; }
+code span.co { font-style: italic; }
+
+table { border-collapse: collapse; width: 100%; margin: 0 0 1em; font-size: 0.9em; }
+th, td { border-bottom: 1px solid #8a94b8; padding: 0.35em 0.5em; text-align: left; vertical-align: top; }
+
+blockquote { margin: 0 0 1em; padding: 0.6em 0.9em; border: 1px solid #8a94b8; border-radius: 4px; }
+blockquote p:last-child { margin-bottom: 0; }

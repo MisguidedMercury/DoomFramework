@@ -129,6 +129,9 @@
       options = pkgs.callPackage ./packages/options.nix {
         inherit (inputs.self.nixosConfigurations.Radahn) options;
       };
+
+      # The manual in docs/manual as an e-book.
+      manual = pkgs.callPackage ./packages/manual.nix {};
     };
 
     apps.${system} = rec {
