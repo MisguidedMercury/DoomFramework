@@ -1,4 +1,4 @@
-# Radahn: desktop with an Intel processor and NVIDIA graphics, running Hyprland.
+# Radahn: laptop with an Intel Core i5-11500H and an NVIDIA RTX 3050 Ti, running Hyprland.
 # Every option is explained in docs/options.md.
 {pkgs, ...}: {
   imports = [
@@ -43,7 +43,14 @@
     hardware = {
       graphics.nvidia = {
         enable = true;
-        open = false; # set to true for an RTX 50 card or newer
+        open = false; # right for the RTX 3050 Ti
+        # The Intel chip runs the desktop. `nvidia-offload <program>` uses the NVIDIA chip.
+        # Check both addresses with `lspci` (see docs/install.md).
+        laptop = {
+          enable = true;
+          intelBusId = "PCI:0@0:2:0"; # 00:02.0
+          nvidiaBusId = "PCI:1@0:0:0"; # 01:00.0
+        };
       };
       audio.pipewire = {
         enable = true;

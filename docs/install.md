@@ -5,7 +5,7 @@ This **erases the disk you choose**. Copy everything you want to keep to another
 ## 1. Start the installer
 
 1. Download the NixOS ISO from https://nixos.org/download and write it to a USB drive.
-2. In the firmware settings of the machine, turn on UEFI and turn off Secure Boot.
+2. In the firmware settings of the machine, turn on UEFI and turn off Secure Boot. On Malenia, also turn CSM off, and turn on fTPM, "Above 4G Decoding" and "Re-Size BAR Support" (the Arc card needs the last two for full speed).
 3. Start from the USB drive and connect to the internet.
 
 ## 2. Get this folder
@@ -39,12 +39,14 @@ Add `--detect-hardware` when the hardware changed since the last install. On Mor
 1. Log in as `mercury`.
 2. Go to `~/DoomFramework` and run `gh auth login`, so that you can push.
 3. Commit the changed `disk.nix` (and `hardware-configuration.nix`): `ga`, `gc "Install Radahn"`, `gp`.
+4. On Malenia, run `sudo doom-tpm-unlock` once and type the disk password. From then on the disk opens by itself. After some firmware updates it asks for the password again: type it and repeat the command.
+5. On Radahn, run `nix-shell -p pciutils --run "lspci | grep -iE 'vga|3d|display'"`. Intel should be at `00:02.0` and NVIDIA at `01:00.0`. If not, correct `hosts/Radahn/configuration.nix`.
 
 ## Disk layouts
 
 `hosts/<host>/disk.nix` picks one of two layouts:
 
-- `encrypted.nix` (Malenia and Radahn): asks for the disk password at every start.
+- `encrypted.nix` (Malenia and Radahn): asks for the disk password at every start. On Malenia, the TPM can do that for you.
 - `plain.nix` (Morgott): no password, so a server can restart by itself.
 
 Change this **before** installing. It cannot be changed later without erasing the disk.

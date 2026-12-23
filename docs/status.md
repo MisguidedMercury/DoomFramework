@@ -4,8 +4,9 @@ Written on 2026-12-23, after the first version. Delete lines when they are done.
 
 ## To do by you
 
-- [ ] Radahn: check which NVIDIA card it has. RTX 50 cards and newer need `open = true;` below `hardware.graphics.nvidia` in `hosts/Radahn/configuration.nix`.
-- [ ] Malenia and Radahn: the disk is encrypted, so you type a password at every start. To change that, choose the plain layout in `hosts/<host>/disk.nix` **before** you install.
+- [ ] Radahn: compare the addresses of both graphics chips with `lspci` (`docs/install.md`, section 4).
+- [ ] Malenia: turn on fTPM and Resizable BAR in the firmware settings, and run `sudo doom-tpm-unlock` once after the install.
+- [ ] Radahn asks for the disk password at every start. If you don't want encryption, choose the plain layout in `hosts/Radahn/disk.nix` **before** you install.
 - [ ] Morgott: add your SSH key before you need to log in remotely (manual, chapter 14).
 - [ ] Choose a longer login password. `docs/install.md` explains how.
 - [ ] Put your own wallpapers in `wallpapers/`.
@@ -13,6 +14,7 @@ Written on 2026-12-23, after the first version. Delete lines when they are done.
 ## Tested in virtual machines
 
 - A full Morgott install with `doom-install`, both disk layouts, and `doom-recover` (on an encrypted disk only after it was unlocked).
+- Opening the disk with the TPM (with a virtual chip), and the password as fallback after the chip was reset.
 - KDE on Malenia. Hyprland on Radahn, with the login screen, Noctalia and Waybar.
 - Mango, Sway, River, Niri and Qtile, with both bars and the clipboard history. Qtile offers only a Wayland session.
 - The homelab from the manual: storage, snapshots, secrets, web server, ad blocking, photos, films, passwords, Git, graphs, a NixOS container, and a backup with a restore.

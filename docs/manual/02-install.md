@@ -37,7 +37,7 @@ cd DoomFramework
 
 Open `hosts/<host>/disk.nix`. It picks one of two layouts:
 
-- **`encrypted.nix`**: the disk is unreadable without a password, which you type at every start. This is the default for Malenia and Radahn. Choose it if someone could steal the machine.
+- **`encrypted.nix`**: the disk is unreadable without a password, which you type at every start. This is the default for Malenia and Radahn. Malenia can do it without the password, see the end of this chapter. Choose it if someone could steal the machine.
 - **`plain.nix`**: no password. This is the default for Morgott, because a server must be able to restart when nobody is there.
 
 To change it, put `#` in front of one line and remove it from the other. You can't change this later without erasing the disk again.
@@ -93,10 +93,44 @@ Remove the USB drive and restart.
 
 `hardware-configuration.nix` lists what the machine needs to start. If you put the disk in another computer or changed the mainboard, add `--detect-hardware` to the install command. Morgott does this by itself the first time, because its file is still a placeholder.
 
-## Radahn's graphics card
+## Malenia: open the disk without a password
 
-`doom.hardware.graphics.nvidia.open` is `false`. That is right for older cards. An RTX 50 card or newer only works with `true`. Check the card before you install:
+Malenia's disk is encrypted, but its TPM can open it for you. That is a chip that keeps a key and gives it only to this computer. In the firmware settings of an AMD board it is called **fTPM**, and it must be on.
+
+The first start still asks for the disk password. After that, run this once:
 
 ```sh
-nix-shell -p pciutils --run "lspci | grep -i nvidia"
+sudo doom-tpm-unlock
 ```
+
+Type the disk password. From the next start on, you go straight to the login screen.
+
+- Keep the disk password. It still works, and you need it when the chip refuses.
+- It refuses after some firmware updates and when you switch Secure Boot on or off. Type the password, then run the command again.
+- `sudo doom-tpm-unlock off` brings the password back, and `sudo doom-tpm-unlock status` shows which ways to unlock exist.
+
+> **What it protects.** Someone who takes only the disk out of Malenia can't read it. Someone who takes the whole computer has a real chance to, because without Secure Boot the chip can't tell whose system is starting. If you worry about that, keep the password.
+
+To use this on another machine with an encrypted disk, set `doom.security.disk.tpm_unlock.enable = true;`. On a laptop, which gets stolen as a whole, I'd keep the password.
+
+## Malenia: settings for the Arc card
+
+The Arc B570 is much slower without **Resizable BAR**. In the firmware settings, turn CSM off, then turn on "Above 4G Decoding" and "Re-Size BAR Support". Do it before you install.
+
+## Radahn: two graphics chips
+
+Radahn has an Intel chip and an NVIDIA RTX 3050 Ti. Intel runs the desktop, which saves battery. NVIDIA sleeps until a program asks for it:
+
+```sh
+nvidia-offload blender
+```
+
+For a game in Steam, open Properties, Launch Options, and enter `nvidia-offload %command%`.
+
+The configuration has to know where both chips are. Check it on Radahn, also from the installer USB:
+
+```sh
+nix-shell -p pciutils --run "lspci | grep -iE 'vga|3d|display'"
+```
+
+You should see `00:02.0` for Intel and `01:00.0` for NVIDIA. If yours differ, change `intelBusId` and `nvidiaBusId` in `hosts/Radahn/configuration.nix`. `lspci` counts in hexadecimal and the configuration in normal numbers, so `0a:00.0` becomes `PCI:10@0:0:0`.

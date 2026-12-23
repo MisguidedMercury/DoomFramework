@@ -42,8 +42,8 @@ The price is that some habits from other systems don't work here. There is no `a
 
 | Host | Hardware | Runs |
 | --- | --- | --- |
-| Malenia | AMD processor, Intel Arc graphics | KDE Plasma |
-| Radahn | Intel processor, NVIDIA graphics | Hyprland |
+| Malenia | Desktop, Ryzen 5 5600X, Intel Arc B570 | KDE Plasma |
+| Radahn | Laptop, Core i5-11500H, NVIDIA RTX 3050 Ti | Hyprland |
 | Morgott | None yet | Server, no desktop |
 | Godrick, Mohg | Reserved | Not in use |
 

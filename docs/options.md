@@ -73,6 +73,9 @@ These go in `hosts/<host>/configuration.nix`.
 | `doom.hardware.audio.pipewire.pulse.enable` | Turn on Enable PulseAudio PipeWire support.. | `false` |
 | `doom.hardware.graphics.intel_arc.enable` | Turn on Intel Arc graphics. | `false` |
 | `doom.hardware.graphics.nvidia.enable` | Turn on NVIDIA graphics with the official driver. | `false` |
+| `doom.hardware.graphics.nvidia.laptop.enable` | Turn on both graphics chips of a laptop: Intel for the desktop, NVIDIA for programs started with `nvidia-offload`. | `false` |
+| `doom.hardware.graphics.nvidia.laptop.intelBusId` | Where the Intel chip is. `lspci` shows it, for example as 00:02.0. | `"PCI:0@0:2:0"` |
+| `doom.hardware.graphics.nvidia.laptop.nvidiaBusId` | Where the NVIDIA chip is. `lspci` shows it, for example as 01:00.0. | `"PCI:1@0:0:0"` |
 | `doom.hardware.graphics.nvidia.open` | Use NVIDIA's open kernel module. RTX 50 cards and newer need `true`. | `false` |
 | `doom.hardware.graphics.nvidia.powerManagement` | Save video memory on suspend. Try `true` if the screen is corrupted after sleep. | `false` |
 | `doom.hardware.peripherals.bluetooth.enable` | Turn on Bluetooth. | `false` |
@@ -198,6 +201,7 @@ These go in `hosts/<host>/configuration.nix`.
 | `doom.security.auth.ssh_agent.agent` | SSH authentication agent to run for user sessions: - `"openssh"`: Native OpenSSH `ssh-agent` (`programs.ssh.startAgent = true`). Full FIDO2/`-sk` (YubiKey) and standard key support; disables `gcr-ssh-agent`. - `"gcr"`: GNOME `gcr-ssh-agent` (`services.gnome.gcr-ssh-agent.enable = true`). Integrates with GNOME Keyring for passphrase auto-unlock. - `"onepassword"`: 1Password GUI SSH agent (`~/.1password/agent.sock`). Disables both `ssh-agent` and `gcr-ssh-agent`; requires `doom.security.secrets.onepassword.enable`. - `"none"`: Explicitly disable system SSH agents (`startAgent` and `gcr-ssh-agent`). | `"openssh"` |
 | `doom.security.auth.ssh_agent.enable` | Turn on SSH authentication agent management. | `false` |
 | `doom.security.auth.ssh_agent.enableAskPassword` | Enable `programs.ssh.enableAskPassword` when `agent = "openssh"` for graphical passphrase/PIN prompts. | `true` |
+| `doom.security.disk.tpm_unlock.enable` | Turn on unlocking the encrypted disk with the TPM chip instead of a password. Run `sudo doom-tpm-unlock` once after the install. The password stays as a fallback . | `false` |
 | `doom.security.secrets.gnome_keyring.enable` | Turn on Keyring. | `false` |
 | `doom.security.secrets.onepassword.allowedBrowsers` | Additional custom browser binaries to whitelist in 1Password. | `[ ]` |
 | `doom.security.secrets.onepassword.enable` | Turn on 1Password. | `false` |

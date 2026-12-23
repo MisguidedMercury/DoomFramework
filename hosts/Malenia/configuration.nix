@@ -1,4 +1,4 @@
-# Malenia: desktop with an AMD processor and Intel Arc graphics, running KDE.
+# Malenia: desktop with an AMD Ryzen 5 5600X and an Intel Arc B570, running KDE.
 # Every option is explained in docs/options.md.
 {pkgs, ...}: {
   imports = [
@@ -67,6 +67,7 @@
     # Security
     ###################################################################
     security = {
+      disk.tpm_unlock.enable = true; # opens the disk without a password (run `sudo doom-tpm-unlock` once)
       auth.polkit.enable = true; # password prompts for admin tasks
       secrets.gnome_keyring.enable = false; # remembers app passwords (KDE has its own)
     };

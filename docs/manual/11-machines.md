@@ -23,8 +23,11 @@ cp -r hosts/Radahn hosts/Melina
 | Graphics | What to write |
 | --- | --- |
 | NVIDIA | `hardware.graphics.nvidia.enable = true;` |
+| A laptop with Intel and NVIDIA | the same, plus `hardware.graphics.nvidia.laptop.enable = true;` (chapter 2) |
 | Intel Arc | `hardware.graphics.intel_arc.enable = true;` |
 | AMD or built-in graphics | neither. The normal driver is right |
+
+RTX 50 cards and newer also need `hardware.graphics.nvidia.open = true;`.
 
 For a laptop also look at `doom.hardware.power` in `docs/options.md`: battery limits, and what happens when you close the lid.
 

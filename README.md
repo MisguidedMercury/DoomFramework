@@ -4,8 +4,8 @@ One NixOS configuration for all my machines.
 
 | Host | What it is | Desktop |
 | --- | --- | --- |
-| Malenia | Desktop, AMD processor and Intel Arc graphics | KDE Plasma |
-| Radahn | Desktop, Intel processor and NVIDIA graphics | Hyprland |
+| Malenia | Desktop, Ryzen 5 5600X and Intel Arc B570 | KDE Plasma |
+| Radahn | Laptop, Core i5-11500H and NVIDIA RTX 3050 Ti | Hyprland |
 | Morgott | Server (no hardware yet, so a placeholder) | none |
 | Godrick, Mohg | Reserved, see the README in their folders | |
 
