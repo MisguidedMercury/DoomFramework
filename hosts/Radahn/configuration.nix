@@ -1,0 +1,107 @@
+# Radahn: desktop with an Intel processor and NVIDIA graphics, running Hyprland.
+# Every option is explained in docs/options.md.
+{pkgs, ...}: {
+  imports = [
+    ./hardware-configuration.nix
+    ./disk.nix
+  ];
+
+  # The newest kernel, for new hardware.
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  doom = {
+    ###################################################################
+    # Desktop: turn on as many as you like. Pick one when you log in.
+    ###################################################################
+    desktop = {
+      des = {
+        plasma.enable = false; # KDE
+        cosmic.enable = false;
+        gnome.enable = false;
+        cinnamon.enable = false;
+        xfce.enable = false;
+      };
+
+      wms = {
+        hyprland.enable = true;
+        niri.enable = false;
+        sway.enable = false;
+        mango.enable = false;
+        river.enable = false;
+        qtile.enable = false; # runs on Wayland
+        i3.enable = false; # X11 only, so no Noctalia or Waybar
+      };
+
+      dms.sddm.enable = true; # the login screen
+      dms.defaultSession = "hyprland";
+      portals.xdg.enable = true; # file pickers and screen sharing
+    };
+
+    ###################################################################
+    # Hardware
+    ###################################################################
+    hardware = {
+      graphics.nvidia = {
+        enable = true;
+        open = false; # set to true for an RTX 50 card or newer
+      };
+      audio.pipewire = {
+        enable = true;
+        alsa.enable = true;
+        pulse.enable = true;
+        jack.enable = false; # for music production
+      };
+      peripherals = {
+        bluetooth.enable = true;
+        printing.enable = true;
+      };
+      power.enable = true;
+    };
+
+    ###################################################################
+    # Network
+    ###################################################################
+    network = {
+      remote.ssh.enable = false; # lets you log in to THIS machine from another one
+      vpn.tailscale.enable = false;
+    };
+
+    ###################################################################
+    # Security
+    ###################################################################
+    security = {
+      auth.polkit.enable = true; # password prompts for admin tasks
+      secrets.gnome_keyring.enable = true; # remembers app passwords
+    };
+
+    ###################################################################
+    # System
+    ###################################################################
+    system = {
+      boot.plymouth.enable = false; # boot animation
+      locale.fonts.enable = true;
+      runtime = {
+        home_manager.enable = true; # home.nix does nothing without this
+        nh.enable = true; # the `nh` command that rebuilds this machine
+        fhs.enable = false; # lets programs made for other Linux systems run
+        auto_upgrade.enable = false;
+      };
+    };
+
+    ###################################################################
+    # System-wide apps. Your other apps are in home.nix.
+    ###################################################################
+    programs.gaming.steam.enable = true;
+
+    ###################################################################
+    # Virtual machines and containers
+    ###################################################################
+    virtualization = {
+      containers.docker.enable = false;
+      vms.libvirt.enable = false;
+    };
+  };
+
+  # The NixOS version this machine was first installed with. Do not change it later.
+  system.stateVersion = "27.05";
+}

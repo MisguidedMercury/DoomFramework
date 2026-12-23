@@ -1,0 +1,54 @@
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}: let
+  cfg = config.doom.home.environment.gtk;
+in {
+  options.doom.home.environment.gtk.enable = lib.mkEnableOption "a dark look for GTK apps, when doom.home.desktop.theme is off";
+
+  config = lib.mkIf (cfg.enable && !config.doom.home.desktop.theme.enable) {
+    home.sessionVariables = {
+      NIXOS_OZONE_WL = "1";
+    };
+
+    gtk = {
+      enable = true;
+      colorScheme = "dark";
+      gtk3.colorScheme = "dark";
+      gtk4.colorScheme = "dark";
+
+      theme = {
+        name = "Adwaita-dark";
+        package = pkgs.gnome-themes-extra;
+      };
+      iconTheme = {
+        name = "Papirus";
+        package = pkgs.papirus-icon-theme;
+      };
+      cursorTheme = {
+        name = "Bibata-Modern-Classic";
+        package = pkgs.bibata-cursors;
+      };
+      #   font = {
+      #     name = "Sans";
+      #     size = 11;
+      #   };
+    };
+
+    qt = {
+      enable = true;
+      platformTheme.name = "gtk3";
+      style.name = "Adwaita-dark";
+    };
+
+    home.pointerCursor = {
+      enable = true;
+      gtk.enable = true;
+      package = pkgs.bibata-cursors;
+      name = "Bibata-Modern-Classic";
+      size = 16;
+    };
+  };
+}
