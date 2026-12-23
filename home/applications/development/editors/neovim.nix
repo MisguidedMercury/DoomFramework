@@ -9,10 +9,21 @@
 in {
   imports = [inputs.nixvim.homeModules.nixvim];
 
-  options.doom.home.apps.development.editors.neovim.enable = lib.mkEnableOption "Neovim, set up with NixVim";
+  options.doom.home.apps.development.editors.neovim = {
+    enable = lib.mkEnableOption "Neovim";
+    useNixvim = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Configure Neovim declaratively with Nixvim. Set to false to install plain Neovim for managing ~/.config/nvim directly.";
+    };
+  };
 
-  config = lib.mkIf cfg.enable {
-    programs.nixvim = {
+  config = lib.mkIf cfg.enable (lib.mkMerge [
+    (lib.mkIf (!cfg.useNixvim) {
+      home.packages = [pkgs.neovim];
+    })
+    (lib.mkIf cfg.useNixvim {
+      programs.nixvim = {
       enable = true;
       nixpkgs.useGlobalPackages = true;
       viAlias = true;
@@ -468,5 +479,6 @@ in {
       mkdir -p "${config.xdg.dataHome}/nvim/project_nvim"
       find "${config.xdg.dataHome}/nvim/project_nvim" -type f -size 0 -delete 2>/dev/null || true
     '';
-  };
+    })
+  ]);
 }

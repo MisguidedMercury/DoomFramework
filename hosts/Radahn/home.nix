@@ -49,14 +49,17 @@
           claude_code.enable = false; # Claude Code
         };
         infra = {
-          mcp.enable = false; # shared tool servers for AI agents
+          mcp.enable = true; # shared tool servers for AI agents
         };
       };
 
       # Development
       development = {
         editors = {
-          neovim.enable = false; # Neovim, set up with plugins
+          neovim = {
+            enable = true; # plain Neovim first; remove `useNixvim = false` to switch to Nixvim
+            useNixvim = false;
+          };
           zed.enable = true; # Zed editor
         };
         langs = {
