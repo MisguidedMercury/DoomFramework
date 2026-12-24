@@ -16,7 +16,20 @@
     ###################################################################
     desktop = {
       des = {
-        plasma.enable = true; # KDE
+        plasma = {
+          enable = true; # KDE (uses KWallet + KWalletManager instead of GNOME Keyring/Seahorse)
+          # Uncomment any default Plasma 6 apps you want to remove (keeps the full setup otherwise).
+          # Only packages from NixOS's plasma6 `optionalPackages` list can be excluded here.
+          excludePackages = with pkgs.kdePackages; [
+            # elisa # music player
+            # kate # text editor
+            # khelpcenter # help viewer
+            # konsole # terminal
+            # okular # document viewer
+            # oxygen # legacy Oxygen theme
+            # plasma-browser-integration
+          ];
+        };
         cosmic.enable = false;
         gnome.enable = false;
         cinnamon.enable = false;
@@ -90,7 +103,13 @@
     ###################################################################
     # System-wide apps. Your other apps are in home.nix.
     ###################################################################
-    programs.gaming.steam.enable = true;
+    programs.gaming = {
+      steam.enable = true;
+      eac_v2 = {
+        enable = true; # Fedora signed kernel entry (`NixOS EAC`) for Fortnite
+        addToBootOrder = true;
+      };
+    };
 
     ###################################################################
     # Virtual machines and containers

@@ -91,6 +91,15 @@
       url = "github:jacob-bd/gemini-notebook-mcp-cli";
       flake = false;
     };
+
+    #################################################################
+    # Gaming
+    #################################################################
+
+    eacnix = {
+      url = "github:samos667/eacnix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = inputs: let

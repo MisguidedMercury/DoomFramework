@@ -91,6 +91,7 @@
       gaming = {
         launchers = {
           gamemode.enable = false; # speeds up games while they run
+          heroic.enable = false; # Epic Games (Fortnite), GOG, Amazon
         };
         tools = {
           protonplus.enable = true; # extra Proton versions for Steam
