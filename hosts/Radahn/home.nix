@@ -13,10 +13,10 @@
     desktop = {
       # Used by the shortcuts in every window manager. Turn the apps on below.
       apps = {
-        terminal = "konsole";
+        terminal = "cosmic-term";
         browser = "firefox";
-        fileManager = "dolphin";
-        editor = "kate";
+        fileManager = "cosmic-files";
+        editor = "zeditor";
       };
 
       # Which bar each window manager shows: "noctalia", "waybar" or "none".
@@ -36,7 +36,7 @@
       # One look for all apps.
       theme.wallpaper = ../../wallpapers/Rainnight.jpg;
       theme.colors = ../../configs/home/theme/rainnight.yaml; # or a name such as "catppuccin-mocha"
-      theme.enable = false; # KDE has its own themes in System Settings
+      theme.enable = false; # COSMIC has its own themes in COSMIC Settings
       clipboard.enable = true; # clipboard history in every desktop
     };
 
@@ -56,15 +56,15 @@
       # Development
       development = {
         editors = {
-          kate = {
-            enable = true; # Kate editor (default)
-            defaultFor = true;
-          };
+          kate.enable = false; # Kate editor
           neovim = {
             enable = true; # plain Neovim first; remove `useNixvim = false` to switch to Nixvim
             useNixvim = false;
           };
-          zed.enable = false; # Zed editor
+          zed = {
+            enable = true; # Zed editor (default)
+            defaultFor = true;
+          };
         };
         langs = {
           bash.enable = true; # language tools (River shell config)
@@ -240,15 +240,12 @@
           zip.enable = true; # zip, unzip, unrar, 7-Zip
         };
         desktop = {
-          dolphin = {
-            enable = true; # file manager (default)
-            defaultFor = true;
-          };
+          dolphin.enable = false; # file manager
           gnome_file_roller.enable = false; # opens archives
           gnome_files.enable = false; # file manager
           gnome_system_monitor.enable = false; # system monitor
-          isoimagewriter.enable = true; # writes ISO files to USB drives (KDE)
-          popsicle.enable = false; # writes ISO files to USB drives
+          isoimagewriter.enable = false; # writes ISO files to USB drives (KDE)
+          popsicle.enable = true; # writes ISO files to USB drives (System76)
           thunar.enable = false; # file manager
         };
         shell = {
@@ -263,10 +260,7 @@
           glow.enable = false; # reads Markdown
           jq.enable = false; # reads JSON
           kitty.enable = false; # terminal
-          konsole = {
-            enable = true; # terminal (default)
-            defaultFor = true;
-          };
+          konsole.enable = false; # terminal
           pay_respects.enable = false; # suggests fixes for mistyped commands
           pdfgrep.enable = false; # searches in PDF files
           ripgrep.enable = true; # fast text search (`rg`)

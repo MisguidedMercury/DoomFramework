@@ -40,7 +40,7 @@ in {
 
         logo = {
           source = ../../../../configs/home/fastfetch/nixos.png;
-          type = "iterm";
+          type = "auto";
           height = 10;
           width = 20;
           padding = {
