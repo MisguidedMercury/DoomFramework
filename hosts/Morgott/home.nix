@@ -196,9 +196,11 @@
           zip.enable = true; # zip, unzip, unrar, 7-Zip
         };
         desktop = {
+          dolphin.enable = false; # file manager
           gnome_file_roller.enable = false; # opens archives
           gnome_files.enable = false; # file manager
           gnome_system_monitor.enable = false; # system monitor
+          isoimagewriter.enable = false; # writes ISO files to USB drives (KDE)
           popsicle.enable = false; # writes ISO files to USB drives
           thunar.enable = false; # file manager
         };
@@ -214,6 +216,7 @@
           glow.enable = false; # reads Markdown
           jq.enable = false; # reads JSON
           kitty.enable = false; # terminal
+          konsole.enable = false; # terminal
           pay_respects.enable = false; # suggests fixes for mistyped commands
           pdfgrep.enable = false; # searches in PDF files
           ripgrep.enable = true; # fast text search (`rg`)

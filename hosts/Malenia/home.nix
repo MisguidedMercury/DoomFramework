@@ -13,7 +13,7 @@
     desktop = {
       # Used by the shortcuts in every window manager. Turn the apps on below.
       apps = {
-        terminal = "kitty";
+        terminal = "konsole";
         browser = "firefox";
         fileManager = "dolphin";
         editor = "kate";
@@ -237,10 +237,15 @@
           zip.enable = true; # zip, unzip, unrar, 7-Zip
         };
         desktop = {
+          dolphin = {
+            enable = true; # file manager (default)
+            defaultFor = true;
+          };
           gnome_file_roller.enable = false; # opens archives
           gnome_files.enable = false; # file manager
           gnome_system_monitor.enable = false; # system monitor
-          popsicle.enable = true; # writes ISO files to USB drives
+          isoimagewriter.enable = true; # writes ISO files to USB drives (KDE)
+          popsicle.enable = false; # writes ISO files to USB drives
           thunar.enable = false; # file manager
         };
         shell = {
@@ -254,8 +259,11 @@
           fzf.enable = true; # fuzzy search (Ctrl+R for history)
           glow.enable = false; # reads Markdown
           jq.enable = false; # reads JSON
-          kitty.enable = true; # terminal
-          kitty.defaultFor = true;
+          kitty.enable = false; # terminal
+          konsole = {
+            enable = true; # terminal (default)
+            defaultFor = true;
+          };
           pay_respects.enable = false; # suggests fixes for mistyped commands
           pdfgrep.enable = false; # searches in PDF files
           ripgrep.enable = true; # fast text search (`rg`)

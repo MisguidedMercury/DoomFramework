@@ -22,7 +22,6 @@
           excludePackages = with pkgs.kdePackages; [
             # elisa # music player
             # khelpcenter # help viewer
-            # konsole # terminal
             # okular # document viewer
             # oxygen # legacy Oxygen theme
             # plasma-browser-integration
