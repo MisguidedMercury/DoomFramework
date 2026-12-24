@@ -1,4 +1,4 @@
-# Radahn: laptop with an Intel Core i5-11500H and an NVIDIA RTX 3050 Ti, running Hyprland.
+# Radahn: laptop with an Intel Core i5-11500H and an NVIDIA RTX 3050 Ti, running KDE.
 # Every option is explained in docs/options.md.
 {pkgs, ...}: {
   imports = [
@@ -15,7 +15,19 @@
     ###################################################################
     desktop = {
       des = {
-        plasma.enable = false; # KDE
+        plasma = {
+          enable = true; # KDE (uses KWallet + KWalletManager instead of GNOME Keyring/Seahorse)
+          # Uncomment any default Plasma 6 apps you want to remove (keeps the full setup otherwise).
+          # Only packages from NixOS's plasma6 `optionalPackages` list can be excluded here.
+          excludePackages = with pkgs.kdePackages; [
+            # elisa # music player
+            # khelpcenter # help viewer
+            # konsole # terminal
+            # okular # document viewer
+            # oxygen # legacy Oxygen theme
+            # plasma-browser-integration
+          ];
+        };
         cosmic.enable = false;
         gnome.enable = false;
         cinnamon.enable = false;
@@ -23,7 +35,7 @@
       };
 
       wms = {
-        hyprland.enable = true;
+        hyprland.enable = false;
         niri.enable = false;
         sway.enable = false;
         mango.enable = false;
@@ -33,7 +45,7 @@
       };
 
       dms.sddm.enable = true; # the login screen
-      dms.defaultSession = "hyprland";
+      dms.defaultSession = "plasma";
       portals.xdg.enable = true; # file pickers and screen sharing
     };
 
@@ -79,7 +91,7 @@
     ###################################################################
     security = {
       auth.polkit.enable = true; # password prompts for admin tasks
-      secrets.gnome_keyring.enable = true; # remembers app passwords
+      secrets.gnome_keyring.enable = false; # remembers app passwords (KDE has its own)
     };
 
     ###################################################################

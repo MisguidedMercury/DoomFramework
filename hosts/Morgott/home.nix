@@ -18,6 +18,7 @@
       # Development
       development = {
         editors = {
+          kate.enable = false; # Kate editor
           neovim.enable = false; # Neovim, set up with plugins
           zed.enable = false; # Zed editor
         };

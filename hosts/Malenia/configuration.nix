@@ -22,7 +22,6 @@
           # Only packages from NixOS's plasma6 `optionalPackages` list can be excluded here.
           excludePackages = with pkgs.kdePackages; [
             # elisa # music player
-            # kate # text editor
             # khelpcenter # help viewer
             # konsole # terminal
             # okular # document viewer
@@ -103,13 +102,7 @@
     ###################################################################
     # System-wide apps. Your other apps are in home.nix.
     ###################################################################
-    programs.gaming = {
-      steam.enable = true;
-      eac_v2 = {
-        enable = true; # Fedora signed kernel entry (`NixOS EAC`) for Fortnite
-        addToBootOrder = true;
-      };
-    };
+    programs.gaming.steam.enable = true;
 
     ###################################################################
     # Virtual machines and containers

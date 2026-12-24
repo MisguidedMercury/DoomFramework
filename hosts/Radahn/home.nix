@@ -16,7 +16,7 @@
         terminal = "kitty";
         browser = "firefox";
         fileManager = "thunar";
-        editor = "kitty nano";
+        editor = "kate";
       };
 
       # Which bar each window manager shows: "noctalia", "waybar" or "none".
@@ -36,7 +36,7 @@
       # One look for all apps.
       theme.wallpaper = ../../wallpapers/Rainnight.jpg;
       theme.colors = ../../configs/home/theme/rainnight.yaml; # or a name such as "catppuccin-mocha"
-      theme.enable = true;
+      theme.enable = false; # KDE has its own themes in System Settings
       clipboard.enable = true; # clipboard history in every desktop
     };
 
@@ -56,11 +56,15 @@
       # Development
       development = {
         editors = {
+          kate = {
+            enable = true; # Kate editor (default)
+            defaultFor = true;
+          };
           neovim = {
             enable = true; # plain Neovim first; remove `useNixvim = false` to switch to Nixvim
             useNixvim = false;
           };
-          zed.enable = true; # Zed editor
+          zed.enable = false; # Zed editor
         };
         langs = {
           bash.enable = true; # language tools (River shell config)
@@ -91,7 +95,6 @@
       gaming = {
         launchers = {
           gamemode.enable = false; # speeds up games while they run
-          heroic.enable = false; # Epic Games (Fortnite), GOG, Amazon
         };
         tools = {
           protonplus.enable = true; # extra Proton versions for Steam

@@ -16,7 +16,7 @@
         terminal = "kitty";
         browser = "firefox";
         fileManager = "dolphin";
-        editor = "kitty nano";
+        editor = "kate";
       };
 
       # Which bar each window manager shows: "noctalia", "waybar" or "none".
@@ -56,8 +56,12 @@
       # Development
       development = {
         editors = {
+          kate = {
+            enable = true; # Kate editor (default)
+            defaultFor = true;
+          };
           neovim.enable = false; # Neovim, set up with plugins
-          zed.enable = true; # Zed editor
+          zed.enable = false; # Zed editor
         };
         langs = {
           bash.enable = true; # language tools (River shell config)
@@ -88,7 +92,6 @@
       gaming = {
         launchers = {
           gamemode.enable = false; # speeds up games while they run
-          heroic.enable = true; # Epic Games (Fortnite), GOG, Amazon
         };
         tools = {
           protonplus.enable = true; # extra Proton versions for Steam
